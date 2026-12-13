@@ -1,247 +1,277 @@
 
-
 <!DOCTYPE html>
-
 <html lang="pt-BR">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<title>Brasfoot 2026</title>
-
+<title>Brasfoot 2026 Manager</title>
 <style>
-
-body{margin:0;background:#09150f;color:white;font-family:Arial;padding:16px}
-
-header{text-align:center;background:#14291d;padding:18px;border-radius:14px}
-
-h1{color:#35d07f;margin:5px}
-
-.card{background:#14251b;padding:16px;border-radius:12px;margin-top:15px}
-
-button,select{padding:12px;border:0;border-radius:8px;margin:5px;background:#35d07f;color:#092014;font-weight:bold}
-
-select{width:100%}
-
+*{box-sizing:border-box}
+body{margin:0;background:#09110f;color:#f2f7f3;font-family:Arial,sans-serif}
+header{padding:20px;background:#101d18;border-bottom:1px solid #263a30}
+header h1{margin:0;color:#40db88;font-size:25px}
+header p{color:#9bb0a3;font-size:12px;margin-bottom:0}
+main{max-width:850px;margin:auto;padding:15px}
+.card{background:#14231c;border:1px solid #263b30;border-radius:15px;padding:16px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px}
+.muted{color:#9bb0a3;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#1b3025;padding:13px;border-radius:10px}
+.stat strong{display:block;font-size:23px;color:#40db88;margin-top:5px}
+button,select{border:0;border-radius:9px;padding:12px;background:#263d30;color:white;font-weight:bold}
 button{cursor:pointer}
-
-table{width:100%;text-align:center;border-collapse:collapse}
-
-td,th{padding:8px;border-bottom:1px solid #34503c}
-
-.score{font-size:25px;color:#f5cf62;text-align:center;font-weight:bold}
-
+.primary{background:#40db88;color:#092016}
+select{width:100%;margin:8px 0}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:15px}
+nav button{padding:11px 3px;font-size:11px;background:#182820}
+nav button.active{background:#40db88;color:#092016}
+.tab{display:none}.tab.active{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #293c31}
+.score{font-size:25px;color:#f5cf62;text-align:center;font-weight:bold;margin:15px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:9px 4px;text-align:center;border-bottom:1px solid #304337}
+th{color:#9bb0a3}
+.me{background:#20442f}
+.player{background:#1b3025;border-radius:9px;padding:12px;margin:8px 0}
+.player strong{display:block}
+.tag{font-size:11px;color:#40db88}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{flex:1}
+.notice{background:#1b3025;padding:12px;border-radius:9px;margin-top:10px;font-size:13px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
-
 </head>
-
 <body>
-
 <header>
-
-<h1>BRASFOOT 2026</h1>
-
-<p>Seu clube. Sua história. Sua carreira.</p>
-
+<h1>⚽ BRASFOOT 2026</h1>
+<p>FOOTBALL MANAGER • MODO CARREIRA</p>
 </header>
-
+<main>
 <div class="card">
+<div class="muted">CENTRAL DO TREINADOR</div>
+<h2 id="myClub">Escolha seu clube</h2>
+<div class="muted">TEMPORADA 2026</div>
+</div>
 
-<h2>Escolha seu clube</h2>
+<nav>
+<button class="active" onclick="tab('inicio',this)">Início</button>
+<button onclick="tab('elenco',this)">Elenco</button>
+<button onclick="tab('taticas',this)">Táticas</button>
+<button onclick="tab('liga',this)">Liga</button>
+<button onclick="tab('mercado',this)">Mercado</button>
+</nav>
 
+<section id="inicio" class="tab active">
+<div class="card">
+<h2>🏟️ Assumir um clube</h2>
 <select id="club"></select>
-
-<button onclick="start()">Assumir clube</button>
-
-<p id="status">Escolha seu time para começar.</p>
-
+<button class="primary" onclick="start()">Assumir comando</button>
+<div id="message" class="notice">Escolha seu clube para começar a carreira.</div>
 </div>
-
+<div class="stats">
+<div class="stat">Rodada<strong id="round">0/38</strong></div>
+<div class="stat">Pontos<strong id="points">0</strong></div>
+<div class="stat">Orçamento<strong id="money">25 mi</strong></div>
+<div class="stat">Moral<strong id="morale">75%</strong></div>
+</div>
 <div class="card">
-
-<h2>Minha carreira</h2>
-
-<p>Rodada: <b id="round">0</b> / 38</p>
-
-<p>Pontos: <b id="points">0</b></p>
-
-<p>Campanha: <b id="record">0V 0E 0D</b></p>
-
-<button onclick="play()">Jogar próxima rodada</button>
-
+<h2>📅 Próximo compromisso</h2>
+<div id="next" class="muted">Nenhuma partida agendada.</div>
+<div class="actions" style="margin-top:15px">
+<button class="primary" onclick="play()">Jogar partida</button>
+</div>
 <div id="result"></div>
-
 </div>
-
 <div class="card">
-
-<h2>Brasileirão Série A</h2>
-
-<div id="table"></div>
-
+<h2>📊 Campanha</h2>
+<div id="record">0 vitórias • 0 empates • 0 derrotas</div>
 </div>
+</section>
 
+<section id="elenco" class="tab">
 <div class="card">
-
-<h2>Meu elenco</h2>
-
-<div id="squad">Assuma um clube para ver os jogadores.</div>
-
+<h2>👥 Elenco principal</h2>
+<p class="muted">Jogadores fictícios • Overall de 55 a 85</p>
+<div id="squad">Escolha um clube primeiro.</div>
 </div>
+</section>
+
+<section id="taticas" class="tab">
+<div class="card">
+<h2>🧠 Esquema tático</h2>
+<select id="formation" onchange="save()">
+<option>4-3-3</option>
+<option>4-4-2</option>
+<option>4-2-3-1</option>
+<option>3-5-2</option>
+<option>5-3-2</option>
+</select>
+<h3>Estilo de jogo</h3>
+<select id="style" onchange="save()">
+<option>Equilibrado</option>
+<option>Ofensivo</option>
+<option>Defensivo</option>
+<option>Contra-ataque</option>
+<option>Posse de bola</option>
+</select>
+<div class="notice">Sua formação e estilo influenciam a estratégia da equipe.</div>
+</div>
+</section>
+
+<section id="liga" class="tab">
+<div class="card">
+<h2>🏆 Brasileirão Série A</h2>
+<div id="table">A classificação aparecerá após iniciar a carreira.</div>
+</div>
+<div class="card">
+<h2>Últimos resultados</h2>
+<div id="history">Nenhuma partida disputada.</div>
+</div>
+</section>
+
+<section id="mercado" class="tab">
+<div class="card">
+<h2>💰 Mercado de transferências</h2>
+<p class="muted">Jogadores disponíveis para contratação.</p>
+<div id="market">Assuma um clube para negociar.</div>
+</div>
+</section>
+</main>
 
 <script>
+const teams=["Athletico-PR","Atlético-MG","Bahia","Botafogo","Chapecoense","Corinthians","Coritiba","Cruzeiro","Flamengo","Fluminense","Grêmio","Internacional","Mirassol","Palmeiras","Red Bull Bragantino","Remo","Santos","São Paulo","Vasco","Vitória"];
 
-const teams=[
+const names=["Caio Nogueira","Breno Martins","Lucas Ferraz","Davi Monteiro","Rafael Tavares","Enzo Ribeiro","Murilo Costa","Igor Almeida","Matheus Pires","Samuel Rocha","Pedro Viana","André Bastos","João Miguel","Vitor Hugo","Nicolas Freitas","Gustavo Reis"];
 
-"Athletico-PR","Atlético-MG","Bahia","Botafogo",
+const positions=["GOL","ZAG","ZAG","LAT","LAT","VOL","VOL","MEI","MEI","PE","PD","ATA","ATA","ZAG","MEI","GOL"];
 
-"Chapecoense","Corinthians","Coritiba","Cruzeiro",
+let s={club:"",round:0,points:0,money:25,morale:75,w:0,d:0,l:0,players:[],history:[],table:[],bought:[]};
 
-"Flamengo","Fluminense","Grêmio","Internacional",
-
-"Mirassol","Palmeiras","Red Bull Bragantino","Remo",
-
-"Santos","São Paulo","Vasco","Vitória"
-
+let offers=[
+{name:"Heitor Valença",pos:"ATA",ovr:79,price:8},
+{name:"Ruan Esteves",pos:"MEI",ovr:76,price:7},
+{name:"Kaique Dantas",pos:"ZAG",ovr:73,price:5},
+{name:"Pablo Neri",pos:"GOL",ovr:77,price:7},
+{name:"Elias Furtado",pos:"PE",ovr:81,price:10},
+{name:"Vini Barreto",pos:"VOL",ovr:72,price:4}
 ];
-
-const names=[
-
-"Caio Nogueira","Breno Martins","Lucas Ferraz",
-
-"Davi Monteiro","Rafael Tavares","Enzo Ribeiro",
-
-"Murilo Costa","Igor Almeida","Matheus Pires",
-
-"Samuel Rocha","Pedro Viana"
-
-];
-
-let club="",round=0,points=0,w=0,d=0,l=0;
-
-let table=[],players=[],history=[];
 
 const $=id=>document.getElementById(id);
-
 $("club").innerHTML=teams.map(t=>`<option>${t}</option>`).join("");
 
+function tab(id,btn){
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+$(id).classList.add("active");
+btn.classList.add("active");
+}
+
+function save(){
+if(!s.club)return;
+localStorage.setItem("brasfoot2026",JSON.stringify(s));
+localStorage.setItem("formation", $("formation").value);
+localStorage.setItem("style", $("style").value);
+}
+
 function start(){
-
-club=$("club").value;
-
-round=points=w=d=l=0;
-
-history=[];
-
-table=teams.map(t=>({name:t,pts:0,j:0,v:0,e:0,d:0}));
-
-players=names.map((n,i)=>({
-
-name:n,pos:["GOL","ZAG","ZAG","LAT","VOL","VOL","MEI","MEI","PE","ATA","ATA"][i],
-
-ovr:65+Math.floor(Math.random()*16)
-
-}));
-
-$("status").textContent="Você é o treinador do "+club+"!";
-
+s={club:$("club").value,round:0,points:0,money:25,morale:75,w:0,d:0,l:0,players:[],history:[],table:[],bought:[]};
+s.players=names.map((n,i)=>({name:n,pos:positions[i],age:18+Math.floor(Math.random()*16),ovr:60+Math.floor(Math.random()*22)}));
+s.table=teams.map(t=>({name:t,p:0,j:0,v:0,e:0,d:0,gf:0,ga:0}));
+$("formation").value="4-3-3";
+$("style").value="Equilibrado";
+$("message").textContent="Você assumiu o "+s.club+". Boa temporada, treinador!";
 $("result").innerHTML="";
-
 render();
-
+save();
 }
 
 function play(){
+if(!s.club){$("message").textContent="Escolha um clube primeiro.";return}
+if(s.round>=38){$("message").textContent="Temporada encerrada!";return}
 
-if(!club){$("status").textContent="Escolha seu clube primeiro!";return}
-
-if(round>=38){$("status").textContent="Temporada encerrada!";return}
-
-let opponents=teams.filter(t=>t!==club);
-
-let opponent=opponents[(round*7+teams.indexOf(club)*3)%19];
-
-let strength=players.reduce((s,p)=>s+p.ovr,0)/players.length;
-
-let a=Math.max(0,Math.floor(Math.random()*4+(strength-70)/18));
-
+let opponents=teams.filter(t=>t!==s.club);
+let opp=opponents[(s.round*7+teams.indexOf(s.club)*3)%19];
+let avg=s.players.reduce((a,p)=>a+p.ovr,0)/s.players.length;
+let bonus=$("style").value==="Ofensivo"?1:$("style").value==="Defensivo"?-1:0;
+let a=Math.max(0,Math.floor(Math.random()*4+(avg-70)/15+bonus));
 let b=Math.floor(Math.random()*4);
+let res=a>b?"V":a===b?"E":"D";
+s.round++;
 
-let result=a>b?"V":a===b?"E":"D";
+if(res==="V"){s.w++;s.points+=3;s.morale=Math.min(100,s.morale+4)}
+else if(res==="E"){s.d++;s.points++;s.morale=Math.min(100,s.morale+1)}
+else{s.l++;s.morale=Math.max(40,s.morale-5)}
 
-round++;
+let own=s.table.find(t=>t.name===s.club);
+own.j++;own.gf+=a;own.ga+=b;
+if(res==="V"){own.v++;own.p+=3}
+else if(res==="E"){own.e++;own.p++}
+else own.d++;
 
-let own=table.find(t=>t.name===club);
-
-let other=table.find(t=>t.name===opponent);
-
-own.j++;
-
-own[result==="V"?"v":result==="E"?"e":"d"]++;
-
-own.pts+=result==="V"?3:result==="E"?1:0;
-
-let x=Math.floor(Math.random()*4);
-
-let y=Math.floor(Math.random()*4);
-
-other.j++;
-
-if(x>y){other.v++;other.pts+=3}
-
-else if(x===y){other.e++;other.pts++}
-
+let other=s.table.find(t=>t.name===opp);
+let x=Math.floor(Math.random()*4),y=Math.floor(Math.random()*4);
+other.j++;other.gf+=x;other.ga+=y;
+if(x>y){other.v++;other.p+=3}
+else if(x===y){other.e++;other.p++}
 else other.d++;
 
-if(result==="V"){w++;points+=3}
-
-else if(result==="E"){d++;points++}
-
-else l++;
-
-history.unshift(`Rodada ${round}: ${club} ${a} x ${b} ${opponent}`);
-
-$("result").innerHTML=
-
-`<p class="score">${club} ${a} x ${b} ${opponent}</p>
-
-<p>${result==="V"?"VITÓRIA!":result==="E"?"EMPATE":"DERROTA"}</p>`;
-
+s.history.unshift({round:s.round,opp,a,b});
+$("message").textContent=res==="V"?"Grande vitória!":res==="E"?"Partida empatada.":"Derrota. Hora de reagir!";
+$("result").innerHTML=`<div class="score">${s.club} ${a} x ${b} ${opp}</div>`;
 render();
+save();
+}
 
+function buy(i){
+let p=offers[i];
+if(!s.club)return;
+if(s.money<p.price){$("message").textContent="Orçamento insuficiente!";return}
+s.money-=p.price;
+s.players.push({name:p.name,pos:p.pos,age:22,ovr:p.ovr});
+s.bought.push(p.name);
+offers.splice(i,1);
+$("message").textContent=p.name+" contratado com sucesso!";
+render();
+save();
 }
 
 function render(){
+$("myClub").textContent=s.club||"Escolha seu clube";
+$("round").textContent=s.round+"/38";
+$("points").textContent=s.points;
+$("money").textContent=s.money+" mi";
+$("morale").textContent=s.morale+"%";
+$("record").textContent=`${s.w} vitórias • ${s.d} empates • ${s.l} derrotas`;
+let next=teams.filter(t=>t!==s.club)[(s.round*7+teams.indexOf(s.club)*3)%19];
+$("next").textContent=s.club?(s.round<38?`Rodada ${s.round+1}: ${s.club} x ${next}`:"Temporada encerrada"):"Nenhuma partida agendada.";
 
-$("round").textContent=round;
+$("squad").innerHTML=s.players.map(p=>`
+<div class="player"><div class="row"><strong>${p.name}</strong><b>${p.ovr}</b></div>
+<span class="tag">${p.pos} • ${p.age} anos</span></div>`).join("")||"Escolha um clube primeiro.";
 
-$("points").textContent=points;
+let sorted=[...s.table].sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga));
+$("table").innerHTML=`<table><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th><th>V</th><th>E</th><th>D</th></tr>`+
+sorted.map((t,i)=>`<tr class="${t.name===s.club?"me":""}"><td>${i+1}</td><td>${t.name}</td><td>${t.p}</td><td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td></tr>`).join("")+"</table>";
 
-$("record").textContent=`${w}V ${d}E ${l}D`;
+$("history").innerHTML=s.history.map(h=>`<div class="row"><span>Rodada ${h.round}<br>${s.club} x ${h.opp}</span><b>${h.a}–${h.b}</b></div>`).join("")||"Nenhuma partida disputada.";
 
-$("squad").innerHTML=players.map(p=>
-
-`<p>${p.name} — ${p.pos} — Overall ${p.ovr}</p>`
-
-).join("");
-
-let sorted=[...table].sort((a,b)=>b.pts-a.pts);
-
-$("table").innerHTML=
-
-`<table><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th></tr>`+
-
-sorted.map((t,i)=>`<tr><td>${i+1}</td><td>${t.name}</td><td>${t.pts}</td><td>${t.j}</td></tr>`).join("")+
-
-`</table>`;
-
+$("market").innerHTML=offers.map((p,i)=>`
+<div class="player"><div class="row"><strong>${p.name}</strong><b>${p.ovr}</b></div>
+<span class="tag">${p.pos} • ${p.price} milhões</span>
+<button class="primary" onclick="buy(${i})" style="width:100%;margin-top:9px">Contratar</button></div>`).join("");
 }
 
+function load(){
+let old=localStorage.getItem("brasfoot2026");
+if(old){
+try{s=JSON.parse(old)}catch(e){}
+}
+$("formation").value=localStorage.getItem("formation")||"4-3-3";
+$("style").value=localStorage.getItem("style")||"Equilibrado";
+render();
+}
+load();
 </script>
-
 </body>
-
 </html>
