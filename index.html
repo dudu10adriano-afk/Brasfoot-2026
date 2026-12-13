@@ -1,0 +1,247 @@
+
+
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Brasfoot 2026</title>
+
+<style>
+
+body{margin:0;background:#09150f;color:white;font-family:Arial;padding:16px}
+
+header{text-align:center;background:#14291d;padding:18px;border-radius:14px}
+
+h1{color:#35d07f;margin:5px}
+
+.card{background:#14251b;padding:16px;border-radius:12px;margin-top:15px}
+
+button,select{padding:12px;border:0;border-radius:8px;margin:5px;background:#35d07f;color:#092014;font-weight:bold}
+
+select{width:100%}
+
+button{cursor:pointer}
+
+table{width:100%;text-align:center;border-collapse:collapse}
+
+td,th{padding:8px;border-bottom:1px solid #34503c}
+
+.score{font-size:25px;color:#f5cf62;text-align:center;font-weight:bold}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>BRASFOOT 2026</h1>
+
+<p>Seu clube. Sua história. Sua carreira.</p>
+
+</header>
+
+<div class="card">
+
+<h2>Escolha seu clube</h2>
+
+<select id="club"></select>
+
+<button onclick="start()">Assumir clube</button>
+
+<p id="status">Escolha seu time para começar.</p>
+
+</div>
+
+<div class="card">
+
+<h2>Minha carreira</h2>
+
+<p>Rodada: <b id="round">0</b> / 38</p>
+
+<p>Pontos: <b id="points">0</b></p>
+
+<p>Campanha: <b id="record">0V 0E 0D</b></p>
+
+<button onclick="play()">Jogar próxima rodada</button>
+
+<div id="result"></div>
+
+</div>
+
+<div class="card">
+
+<h2>Brasileirão Série A</h2>
+
+<div id="table"></div>
+
+</div>
+
+<div class="card">
+
+<h2>Meu elenco</h2>
+
+<div id="squad">Assuma um clube para ver os jogadores.</div>
+
+</div>
+
+<script>
+
+const teams=[
+
+"Athletico-PR","Atlético-MG","Bahia","Botafogo",
+
+"Chapecoense","Corinthians","Coritiba","Cruzeiro",
+
+"Flamengo","Fluminense","Grêmio","Internacional",
+
+"Mirassol","Palmeiras","Red Bull Bragantino","Remo",
+
+"Santos","São Paulo","Vasco","Vitória"
+
+];
+
+const names=[
+
+"Caio Nogueira","Breno Martins","Lucas Ferraz",
+
+"Davi Monteiro","Rafael Tavares","Enzo Ribeiro",
+
+"Murilo Costa","Igor Almeida","Matheus Pires",
+
+"Samuel Rocha","Pedro Viana"
+
+];
+
+let club="",round=0,points=0,w=0,d=0,l=0;
+
+let table=[],players=[],history=[];
+
+const $=id=>document.getElementById(id);
+
+$("club").innerHTML=teams.map(t=>`<option>${t}</option>`).join("");
+
+function start(){
+
+club=$("club").value;
+
+round=points=w=d=l=0;
+
+history=[];
+
+table=teams.map(t=>({name:t,pts:0,j:0,v:0,e:0,d:0}));
+
+players=names.map((n,i)=>({
+
+name:n,pos:["GOL","ZAG","ZAG","LAT","VOL","VOL","MEI","MEI","PE","ATA","ATA"][i],
+
+ovr:65+Math.floor(Math.random()*16)
+
+}));
+
+$("status").textContent="Você é o treinador do "+club+"!";
+
+$("result").innerHTML="";
+
+render();
+
+}
+
+function play(){
+
+if(!club){$("status").textContent="Escolha seu clube primeiro!";return}
+
+if(round>=38){$("status").textContent="Temporada encerrada!";return}
+
+let opponents=teams.filter(t=>t!==club);
+
+let opponent=opponents[(round*7+teams.indexOf(club)*3)%19];
+
+let strength=players.reduce((s,p)=>s+p.ovr,0)/players.length;
+
+let a=Math.max(0,Math.floor(Math.random()*4+(strength-70)/18));
+
+let b=Math.floor(Math.random()*4);
+
+let result=a>b?"V":a===b?"E":"D";
+
+round++;
+
+let own=table.find(t=>t.name===club);
+
+let other=table.find(t=>t.name===opponent);
+
+own.j++;
+
+own[result==="V"?"v":result==="E"?"e":"d"]++;
+
+own.pts+=result==="V"?3:result==="E"?1:0;
+
+let x=Math.floor(Math.random()*4);
+
+let y=Math.floor(Math.random()*4);
+
+other.j++;
+
+if(x>y){other.v++;other.pts+=3}
+
+else if(x===y){other.e++;other.pts++}
+
+else other.d++;
+
+if(result==="V"){w++;points+=3}
+
+else if(result==="E"){d++;points++}
+
+else l++;
+
+history.unshift(`Rodada ${round}: ${club} ${a} x ${b} ${opponent}`);
+
+$("result").innerHTML=
+
+`<p class="score">${club} ${a} x ${b} ${opponent}</p>
+
+<p>${result==="V"?"VITÓRIA!":result==="E"?"EMPATE":"DERROTA"}</p>`;
+
+render();
+
+}
+
+function render(){
+
+$("round").textContent=round;
+
+$("points").textContent=points;
+
+$("record").textContent=`${w}V ${d}E ${l}D`;
+
+$("squad").innerHTML=players.map(p=>
+
+`<p>${p.name} — ${p.pos} — Overall ${p.ovr}</p>`
+
+).join("");
+
+let sorted=[...table].sort((a,b)=>b.pts-a.pts);
+
+$("table").innerHTML=
+
+`<table><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th></tr>`+
+
+sorted.map((t,i)=>`<tr><td>${i+1}</td><td>${t.name}</td><td>${t.pts}</td><td>${t.j}</td></tr>`).join("")+
+
+`</table>`;
+
+}
+
+</script>
+
+</body>
+
+</html>
