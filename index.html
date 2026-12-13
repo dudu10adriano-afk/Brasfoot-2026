@@ -3,275 +3,373 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brasfoot 2026 Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasfoot 2026</title>
 <style>
+:root{--bg:#07130f;--panel:#10231b;--panel2:#183126;--green:#21c878;--muted:#9bb3a6;--white:#f2fff7;--line:#294537}
 *{box-sizing:border-box}
-body{margin:0;background:#09110f;color:#f2f7f3;font-family:Arial,sans-serif}
-header{padding:20px;background:#101d18;border-bottom:1px solid #263a30}
-header h1{margin:0;color:#40db88;font-size:25px}
-header p{color:#9bb0a3;font-size:12px;margin-bottom:0}
-main{max-width:850px;margin:auto;padding:15px}
-.card{background:#14231c;border:1px solid #263b30;border-radius:15px;padding:16px;margin-bottom:14px}
-h2{font-size:18px;margin:0 0 14px}
-h3{font-size:15px}
-.muted{color:#9bb0a3;font-size:13px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#1b3025;padding:13px;border-radius:10px}
-.stat strong{display:block;font-size:23px;color:#40db88;margin-top:5px}
-button,select{border:0;border-radius:9px;padding:12px;background:#263d30;color:white;font-weight:bold}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:22px 16px;background:linear-gradient(120deg,#0b3825,#07130f);border-bottom:1px solid var(--line)}
+header h1{margin:0;color:#49e69b;font-size:26px}
+header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1000px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0}
+nav button{white-space:nowrap;background:var(--panel);color:var(--white);border:1px solid var(--line);padding:11px 15px;border-radius:9px}
 button{cursor:pointer}
-.primary{background:#40db88;color:#092016}
-select{width:100%;margin:8px 0}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:15px}
-nav button{padding:11px 3px;font-size:11px;background:#182820}
-nav button.active{background:#40db88;color:#092016}
-.tab{display:none}.tab.active{display:block}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #293c31}
-.score{font-size:25px;color:#f5cf62;text-align:center;font-weight:bold;margin:15px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:9px 4px;text-align:center;border-bottom:1px solid #304337}
-th{color:#9bb0a3}
-.me{background:#20442f}
-.player{background:#1b3025;border-radius:9px;padding:12px;margin:8px 0}
-.player strong{display:block}
-.tag{font-size:11px;color:#40db88}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-.actions button{flex:1}
-.notice{background:#1b3025;padding:12px;border-radius:9px;margin-top:10px;font-size:13px}
+button.primary{background:var(--green);color:#042015;border:0;font-weight:bold}
+button.danger{background:#7c2929;color:white;border:0}
+button:disabled{opacity:.4}
+.panel{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:13px;margin:12px 0}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:15px;color:#49e69b;margin:15px 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:var(--panel2);padding:13px;border-radius:10px}
+.stat small{display:block;color:var(--muted);margin-bottom:7px}
+.stat strong{font-size:21px}
+select,input{background:#071a12;color:white;border:1px solid var(--line);padding:11px;border-radius:8px;width:100%;margin:5px 0}
+button.action{padding:12px;border-radius:8px;margin:5px 4px 5px 0}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+th,td{padding:9px 5px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:#49e69b}
+td:first-child,th:first-child{text-align:left}
+.table-wrap{overflow-x:auto}
+.match{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 5px;border-bottom:1px solid var(--line);font-size:13px}
+.match span{flex:1}
+.match span:last-child{text-align:right}
+.score{font-weight:bold;color:#49e69b;white-space:nowrap}
+.player{display:flex;justify-content:space-between;padding:10px 3px;border-bottom:1px solid var(--line);font-size:13px}
+.tag{color:#49e69b;font-size:11px}
+.hidden{display:none!important}
+#notice{color:#49e69b;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 @media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <header>
 <h1>⚽ BRASFOOT 2026</h1>
-<p>FOOTBALL MANAGER • MODO CARREIRA</p>
+<p>Seu clube. Sua história. Seu campeonato.</p>
 </header>
 <main>
-<div class="card">
-<div class="muted">CENTRAL DO TREINADOR</div>
-<h2 id="myClub">Escolha seu clube</h2>
-<div class="muted">TEMPORADA 2026</div>
+<section id="setup" class="panel">
+<h2>🏆 Nova carreira</h2>
+<p class="muted">Escolha seu clube para começar a temporada.</p>
+<select id="clubChoice"></select>
+<button class="primary action" onclick="startCareer()">ASSUMIR COMANDO</button>
+<button class="action" onclick="continueCareer()">CONTINUAR CARREIRA</button>
+<p id="notice"></p>
+</section>
+
+<section id="game" class="hidden">
+<div class="panel">
+<h2 id="clubTitle">Meu clube</h2>
+<div class="stats">
+<div class="stat"><small>Rodada</small><strong id="roundStat">0/38</strong></div>
+<div class="stat"><small>Pontos</small><strong id="pointsStat">0</strong></div>
+<div class="stat"><small>Orçamento</small><strong id="moneyStat">0</strong></div>
+<div class="stat"><small>Moral</small><strong id="moraleStat">70</strong></div>
+</div>
 </div>
 
 <nav>
-<button class="active" onclick="tab('inicio',this)">Início</button>
-<button onclick="tab('elenco',this)">Elenco</button>
-<button onclick="tab('taticas',this)">Táticas</button>
-<button onclick="tab('liga',this)">Liga</button>
-<button onclick="tab('mercado',this)">Mercado</button>
+<button onclick="showTab('home')">Início</button>
+<button onclick="showTab('squad')">Elenco</button>
+<button onclick="showTab('tactics')">Táticas</button>
+<button onclick="showTab('league')">Liga</button>
+<button onclick="showTab('market')">Mercado</button>
 </nav>
 
-<section id="inicio" class="tab active">
-<div class="card">
-<h2>🏟️ Assumir um clube</h2>
-<select id="club"></select>
-<button class="primary" onclick="start()">Assumir comando</button>
-<div id="message" class="notice">Escolha seu clube para começar a carreira.</div>
+<section id="tab-home">
+<div class="panel">
+<h2>📅 Próxima rodada</h2>
+<p id="nextInfo" class="muted"></p>
+<button class="primary action" onclick="simulateRound()">SIMULAR RODADA COMPLETA</button>
+<p id="roundNotice" class="muted"></p>
 </div>
-<div class="stats">
-<div class="stat">Rodada<strong id="round">0/38</strong></div>
-<div class="stat">Pontos<strong id="points">0</strong></div>
-<div class="stat">Orçamento<strong id="money">25 mi</strong></div>
-<div class="stat">Moral<strong id="morale">75%</strong></div>
+<div class="panel">
+<h2>⚽ Resultados da última rodada</h2>
+<div id="results"></div>
 </div>
-<div class="card">
-<h2>📅 Próximo compromisso</h2>
-<div id="next" class="muted">Nenhuma partida agendada.</div>
-<div class="actions" style="margin-top:15px">
-<button class="primary" onclick="play()">Jogar partida</button>
-</div>
-<div id="result"></div>
-</div>
-<div class="card">
-<h2>📊 Campanha</h2>
-<div id="record">0 vitórias • 0 empates • 0 derrotas</div>
+<div class="panel">
+<h2>📋 Histórico</h2>
+<div id="history"></div>
 </div>
 </section>
 
-<section id="elenco" class="tab">
-<div class="card">
-<h2>👥 Elenco principal</h2>
-<p class="muted">Jogadores fictícios • Overall de 55 a 85</p>
-<div id="squad">Escolha um clube primeiro.</div>
-</div>
+<section id="tab-squad" class="hidden">
+<div class="panel"><h2>👕 Meu elenco</h2><div id="squad"></div></div>
 </section>
 
-<section id="taticas" class="tab">
-<div class="card">
-<h2>🧠 Esquema tático</h2>
-<select id="formation" onchange="save()">
-<option>4-3-3</option>
-<option>4-4-2</option>
-<option>4-2-3-1</option>
-<option>3-5-2</option>
-<option>5-3-2</option>
+<section id="tab-tactics" class="hidden">
+<div class="panel">
+<h2>🧠 Táticas</h2>
+<label>Formação</label>
+<select id="formation" onchange="saveTactics()">
+<option>4-3-3</option><option>4-4-2</option><option>4-2-3-1</option><option>3-5-2</option><option>5-3-2</option>
 </select>
-<h3>Estilo de jogo</h3>
-<select id="style" onchange="save()">
-<option>Equilibrado</option>
-<option>Ofensivo</option>
-<option>Defensivo</option>
-<option>Contra-ataque</option>
-<option>Posse de bola</option>
+<label>Estilo de jogo</label>
+<select id="style" onchange="saveTactics()">
+<option>Equilibrado</option><option>Ofensivo</option><option>Defensivo</option><option>Contra-ataque</option><option>Posse de bola</option>
 </select>
-<div class="notice">Sua formação e estilo influenciam a estratégia da equipe.</div>
+<p class="muted">Suas escolhas influenciam a força da equipe durante as partidas.</p>
 </div>
 </section>
 
-<section id="liga" class="tab">
-<div class="card">
+<section id="tab-league" class="hidden">
+<div class="panel">
 <h2>🏆 Brasileirão Série A</h2>
-<div id="table">A classificação aparecerá após iniciar a carreira.</div>
-</div>
-<div class="card">
-<h2>Últimos resultados</h2>
-<div id="history">Nenhuma partida disputada.</div>
+<p class="muted">Classificação completa — 20 clubes, 38 rodadas.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead>
+<tbody id="tableBody"></tbody>
+</table></div>
 </div>
 </section>
 
-<section id="mercado" class="tab">
-<div class="card">
+<section id="tab-market" class="hidden">
+<div class="panel">
 <h2>💰 Mercado de transferências</h2>
-<p class="muted">Jogadores disponíveis para contratação.</p>
-<div id="market">Assuma um clube para negociar.</div>
+<p class="muted">Contrate jogadores fictícios para reforçar seu elenco.</p>
+<div id="market"></div>
+</div>
+</section>
+
+<div class="panel">
+<button class="danger action" onclick="resetCareer()">NOVA CARREIRA</button>
 </div>
 </section>
 </main>
+<footer>BRASFOOT 2026 • Jogo de futebol e gerenciamento</footer>
 
 <script>
-const teams=["Athletico-PR","Atlético-MG","Bahia","Botafogo","Chapecoense","Corinthians","Coritiba","Cruzeiro","Flamengo","Fluminense","Grêmio","Internacional","Mirassol","Palmeiras","Red Bull Bragantino","Remo","Santos","São Paulo","Vasco","Vitória"];
-
-const names=["Caio Nogueira","Breno Martins","Lucas Ferraz","Davi Monteiro","Rafael Tavares","Enzo Ribeiro","Murilo Costa","Igor Almeida","Matheus Pires","Samuel Rocha","Pedro Viana","André Bastos","João Miguel","Vitor Hugo","Nicolas Freitas","Gustavo Reis"];
-
-const positions=["GOL","ZAG","ZAG","LAT","LAT","VOL","VOL","MEI","MEI","PE","PD","ATA","ATA","ZAG","MEI","GOL"];
-
-let s={club:"",round:0,points:0,money:25,morale:75,w:0,d:0,l:0,players:[],history:[],table:[],bought:[]};
-
-let offers=[
-{name:"Heitor Valença",pos:"ATA",ovr:79,price:8},
-{name:"Ruan Esteves",pos:"MEI",ovr:76,price:7},
-{name:"Kaique Dantas",pos:"ZAG",ovr:73,price:5},
-{name:"Pablo Neri",pos:"GOL",ovr:77,price:7},
-{name:"Elias Furtado",pos:"PE",ovr:81,price:10},
-{name:"Vini Barreto",pos:"VOL",ovr:72,price:4}
+const clubs=[
+"Athletico-PR","Atlético-MG","Bahia","Botafogo","Chapecoense",
+"Corinthians","Coritiba","Cruzeiro","Flamengo","Fluminense",
+"Grêmio","Internacional","Mirassol","Palmeiras",
+"Red Bull Bragantino","Remo","Santos","São Paulo","Vasco","Vitória"
 ];
 
-const $=id=>document.getElementById(id);
-$("club").innerHTML=teams.map(t=>`<option>${t}</option>`).join("");
+const firstNames=["Lucas","Gabriel","Matheus","Pedro","João","Rafael","Bruno","Caio","Felipe","Gustavo","Vitor","Diego","André","Leonardo","Eduardo","Henrique","Samuel","Igor","Davi","Renan"];
+const lastNames=["Silva","Santos","Oliveira","Costa","Souza","Pereira","Almeida","Lima","Ferreira","Carvalho","Rocha","Mendes","Barbosa","Ribeiro","Martins"];
+const positions=["GOL","ZAG","ZAG","LAT","LAT","VOL","VOL","MEI","MEI","ATA","ATA"];
+let state=null;
 
-function tab(id,btn){
-document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-$(id).classList.add("active");
-btn.classList.add("active");
+function newPlayers(){
+let positionsList=["GOL","GOL","ZAG","ZAG","ZAG","ZAG","LAT","LAT","LAT","VOL","VOL","VOL","MEI","MEI","MEI","MEI","ATA","ATA","ATA","ATA","ATA","ZAG","MEI","ATA","LAT"];
+return positionsList.map((p,i)=>({
+id:i+1,
+name:firstNames[Math.floor(Math.random()*firstNames.length)]+" "+lastNames[Math.floor(Math.random()*lastNames.length)],
+pos:p,age:18+Math.floor(Math.random()*17),ovr:58+Math.floor(Math.random()*19)
+}));
 }
 
-function save(){
-if(!s.club)return;
-localStorage.setItem("brasfoot2026",JSON.stringify(s));
-localStorage.setItem("formation", $("formation").value);
-localStorage.setItem("style", $("style").value);
+function emptyTable(){
+return clubs.map(name=>({name,pts:0,j:0,v:0,e:0,d:0,gp:0,gc:0,sg:0}));
 }
 
-function start(){
-s={club:$("club").value,round:0,points:0,money:25,morale:75,w:0,d:0,l:0,players:[],history:[],table:[],bought:[]};
-s.players=names.map((n,i)=>({name:n,pos:positions[i],age:18+Math.floor(Math.random()*16),ovr:60+Math.floor(Math.random()*22)}));
-s.table=teams.map(t=>({name:t,p:0,j:0,v:0,e:0,d:0,gf:0,ga:0}));
-$("formation").value="4-3-3";
-$("style").value="Equilibrado";
-$("message").textContent="Você assumiu o "+s.club+". Boa temporada, treinador!";
-$("result").innerHTML="";
+function createSchedule(){
+let teams=[...clubs];
+let rounds=[];
+for(let r=0;r<19;r++){
+let games=[];
+for(let i=0;i<10;i++){
+let a=teams[i],b=teams[19-i];
+if((r+i)%2===1)[a,b]=[b,a];
+games.push({home:a,away:b});
+}
+rounds.push(games);
+teams=[teams[0],teams[19],...teams.slice(1,19).slice(0,18)];
+}
+let all=[...rounds];
+rounds.forEach(games=>all.push(games.map(g=>({home:g.away,away:g.home}))));
+return all;
+}
+
+function freshState(club){
+return {
+club,round:0,table:emptyTable(),schedule:createSchedule(),
+players:newPlayers(),money:25000000,morale:70,
+formation:"4-3-3",style:"Equilibrado",
+history:[],lastResults:[]
+};
+}
+
+function save(){localStorage.setItem("brasfoot2026_full",JSON.stringify(state))}
+function load(){
+try{
+let s=JSON.parse(localStorage.getItem("brasfoot2026_full"));
+if(s && s.schedule && s.table && s.table.length===20 && s.players)return s;
+}catch(e){}
+return null;
+}
+
+function startCareer(){
+let club=document.getElementById("clubChoice").value;
+state=freshState(club);
+save();openGame();
+}
+
+function continueCareer(){
+state=load();
+if(!state){document.getElementById("notice").textContent="Nenhuma carreira nova encontrada. Comece uma carreira!";return}
+openGame();
+}
+
+function openGame(){
+document.getElementById("setup").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+document.getElementById("formation").value=state.formation;
+document.getElementById("style").value=state.style;
 render();
-save();
 }
 
-function play(){
-if(!s.club){$("message").textContent="Escolha um clube primeiro.";return}
-if(s.round>=38){$("message").textContent="Temporada encerrada!";return}
-
-let opponents=teams.filter(t=>t!==s.club);
-let opp=opponents[(s.round*7+teams.indexOf(s.club)*3)%19];
-let avg=s.players.reduce((a,p)=>a+p.ovr,0)/s.players.length;
-let bonus=$("style").value==="Ofensivo"?1:$("style").value==="Defensivo"?-1:0;
-let a=Math.max(0,Math.floor(Math.random()*4+(avg-70)/15+bonus));
-let b=Math.floor(Math.random()*4);
-let res=a>b?"V":a===b?"E":"D";
-s.round++;
-
-if(res==="V"){s.w++;s.points+=3;s.morale=Math.min(100,s.morale+4)}
-else if(res==="E"){s.d++;s.points++;s.morale=Math.min(100,s.morale+1)}
-else{s.l++;s.morale=Math.max(40,s.morale-5)}
-
-let own=s.table.find(t=>t.name===s.club);
-own.j++;own.gf+=a;own.ga+=b;
-if(res==="V"){own.v++;own.p+=3}
-else if(res==="E"){own.e++;own.p++}
-else own.d++;
-
-let other=s.table.find(t=>t.name===opp);
-let x=Math.floor(Math.random()*4),y=Math.floor(Math.random()*4);
-other.j++;other.gf+=x;other.ga+=y;
-if(x>y){other.v++;other.p+=3}
-else if(x===y){other.e++;other.p++}
-else other.d++;
-
-s.history.unshift({round:s.round,opp,a,b});
-$("message").textContent=res==="V"?"Grande vitória!":res==="E"?"Partida empatada.":"Derrota. Hora de reagir!";
-$("result").innerHTML=`<div class="score">${s.club} ${a} x ${b} ${opp}</div>`;
-render();
-save();
+function showTab(tab){
+["home","squad","tactics","league","market"].forEach(t=>
+document.getElementById("tab-"+t).classList.toggle("hidden",t!==tab));
+if(tab==="squad")renderSquad();
+if(tab==="league")renderTable();
+if(tab==="market")renderMarket();
 }
 
-function buy(i){
-let p=offers[i];
-if(!s.club)return;
-if(s.money<p.price){$("message").textContent="Orçamento insuficiente!";return}
-s.money-=p.price;
-s.players.push({name:p.name,pos:p.pos,age:22,ovr:p.ovr});
-s.bought.push(p.name);
-offers.splice(i,1);
-$("message").textContent=p.name+" contratado com sucesso!";
-render();
-save();
+function getTeam(name){return state.table.find(t=>t.name===name)}
+function getStrength(name){
+let t=getTeam(name);
+let base=clubs.indexOf(name)%5;
+let power=70+base;
+if(name===state.club){
+let average=state.players.reduce((a,p)=>a+p.ovr,0)/state.players.length;
+power=average;
+if(state.style==="Ofensivo")power+=2;
+if(state.style==="Defensivo")power-=1;
+if(state.style==="Contra-ataque")power+=1;
+if(state.formation==="4-3-3")power+=1;
+}
+return power+(Math.random()*12-6);
+}
+
+function playMatch(home,away){
+let h=getStrength(home)+(home===state.club?2:0);
+let a=getStrength(away);
+let hg=Math.max(0,Math.round(Math.random()*2+(h-a)/15));
+let ag=Math.max(0,Math.round(Math.random()*2+(a-h)/17));
+return {home,away,hg,ag};
+}
+
+function updateTable(m){
+let h=getTeam(m.home),a=getTeam(m.away);
+h.j++;a.j++;
+h.gp+=m.hg;h.gc+=m.ag;
+a.gp+=m.ag;a.gc+=m.hg;
+h.sg=h.gp-h.gc;a.sg=a.gp-a.gc;
+if(m.hg>m.ag){h.v++;h.pts+=3;a.d++}
+else if(m.hg<m.ag){a.v++;a.pts+=3;h.d++}
+else{h.e++;a.e++;h.pts++;a.pts++}
+}
+
+function simulateRound(){
+if(state.round>=38){alert("O campeonato terminou!");return}
+let games=state.schedule[state.round];
+let results=games.map(g=>playMatch(g.home,g.away));
+results.forEach(updateTable);
+let mine=results.find(m=>m.home===state.club||m.away===state.club);
+if(mine){
+let goals=mine.home===state.club?mine.hg:mine.ag;
+let against=mine.home===state.club?mine.ag:mine.hg;
+if(goals>against){state.morale=Math.min(100,state.morale+4);state.money+=800000}
+else if(goals<against){state.morale=Math.max(0,state.morale-5);state.money+=250000}
+else{state.money+=450000}
+}
+state.round++;
+state.lastResults=results;
+state.history.unshift({round:state.round,results});
+save();render();
+document.getElementById("roundNotice").textContent="Rodada "+state.round+" concluída! Os 20 clubes jogaram.";
 }
 
 function render(){
-$("myClub").textContent=s.club||"Escolha seu clube";
-$("round").textContent=s.round+"/38";
-$("points").textContent=s.points;
-$("money").textContent=s.money+" mi";
-$("morale").textContent=s.morale+"%";
-$("record").textContent=`${s.w} vitórias • ${s.d} empates • ${s.l} derrotas`;
-let next=teams.filter(t=>t!==s.club)[(s.round*7+teams.indexOf(s.club)*3)%19];
-$("next").textContent=s.club?(s.round<38?`Rodada ${s.round+1}: ${s.club} x ${next}`:"Temporada encerrada"):"Nenhuma partida agendada.";
-
-$("squad").innerHTML=s.players.map(p=>`
-<div class="player"><div class="row"><strong>${p.name}</strong><b>${p.ovr}</b></div>
-<span class="tag">${p.pos} • ${p.age} anos</span></div>`).join("")||"Escolha um clube primeiro.";
-
-let sorted=[...s.table].sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga));
-$("table").innerHTML=`<table><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th><th>V</th><th>E</th><th>D</th></tr>`+
-sorted.map((t,i)=>`<tr class="${t.name===s.club?"me":""}"><td>${i+1}</td><td>${t.name}</td><td>${t.p}</td><td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td></tr>`).join("")+"</table>";
-
-$("history").innerHTML=s.history.map(h=>`<div class="row"><span>Rodada ${h.round}<br>${s.club} x ${h.opp}</span><b>${h.a}–${h.b}</b></div>`).join("")||"Nenhuma partida disputada.";
-
-$("market").innerHTML=offers.map((p,i)=>`
-<div class="player"><div class="row"><strong>${p.name}</strong><b>${p.ovr}</b></div>
-<span class="tag">${p.pos} • ${p.price} milhões</span>
-<button class="primary" onclick="buy(${i})" style="width:100%;margin-top:9px">Contratar</button></div>`).join("");
+document.getElementById("clubTitle").textContent="🏟️ "+state.club;
+document.getElementById("roundStat").textContent=state.round+"/38";
+document.getElementById("pointsStat").textContent=getTeam(state.club).pts;
+document.getElementById("moneyStat").textContent="R$ "+(state.money/1000000).toFixed(1)+" mi";
+document.getElementById("moraleStat").textContent=state.morale;
+document.getElementById("nextInfo").textContent=state.round<38?
+"Rodada "+(state.round+1)+" • "+state.schedule[state.round].length+" partidas programadas":
+"Campeonato encerrado!";
+document.querySelector("#tab-home button.primary").disabled=state.round>=38;
+renderResults();renderHistory();renderTable();
 }
 
-function load(){
-let old=localStorage.getItem("brasfoot2026");
-if(old){
-try{s=JSON.parse(old)}catch(e){}
+function renderResults(){
+let el=document.getElementById("results");
+if(!state.lastResults.length){el.innerHTML='<p class="muted">Nenhuma rodada disputada ainda.</p>';return}
+el.innerHTML=state.lastResults.map(m=>
+`<div class="match"><span>${m.home}</span><b class="score">${m.hg} x ${m.ag}</b><span>${m.away}</span></div>`
+).join("");
 }
-$("formation").value=localStorage.getItem("formation")||"4-3-3";
-$("style").value=localStorage.getItem("style")||"Equilibrado";
-render();
+
+function renderHistory(){
+let el=document.getElementById("history");
+if(!state.history.length){el.innerHTML='<p class="muted">Seu histórico aparecerá aqui.</p>';return}
+el.innerHTML=state.history.slice(0,5).map(h=>
+`<h3>Rodada ${h.round}</h3>`+
+h.results.map(m=>`<div class="match"><span>${m.home}</span><b class="score">${m.hg} x ${m.ag}</b><span>${m.away}</span></div>`).join("")
+).join("");
 }
-load();
+
+function renderTable(){
+let sorted=[...state.table].sort((a,b)=>b.pts-a.pts||b.v-a.v||b.sg-a.sg||b.gp-a.gp);
+document.getElementById("tableBody").innerHTML=sorted.map((t,i)=>
+`<tr><td>${i+1}</td><td>${t.name}${t.name===state.club?" ⭐":""}</td><td><b>${t.pts}</b></td><td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td><td>${t.sg}</td></tr>`
+).join("");
+}
+
+function renderSquad(){
+document.getElementById("squad").innerHTML=state.players.map(p=>
+`<div class="player"><span><b>${p.name}</b><br><span class="tag">${p.pos} • ${p.age} anos</span></span><b>${p.ovr} OVR</b></div>`
+).join("");
+}
+
+function saveTactics(){
+state.formation=document.getElementById("formation").value;
+state.style=document.getElementById("style").value;
+save();
+}
+
+function renderMarket(){
+let candidates=[
+{name:"Thiago Moreira",pos:"ATA",age:22,ovr:76,price:6500000},
+{name:"Rafael Nunes",pos:"MEI",age:24,ovr:74,price:5200000},
+{name:"Lucas Andrade",pos:"ZAG",age:25,ovr:73,price:4500000},
+{name:"Pedro Henrique",pos:"VOL",age:21,ovr:75,price:5500000},
+{name:"Bruno Martins",pos:"GOL",age:23,ovr:72,price:3500000},
+{name:"Caio Ribeiro",pos:"LAT",age:20,ovr:74,price:4000000}
+];
+document.getElementById("market").innerHTML=candidates.map((p,i)=>
+`<div class="player"><span><b>${p.name}</b><br><span class="tag">${p.pos} • ${p.age} anos • ${p.ovr} OVR</span><br>R$ ${(p.price/1000000).toFixed(1)} mi</span><button class="primary action" onclick="buyPlayer(${i})">Contratar</button></div>`
+).join("");
+window.marketCandidates=candidates;
+}
+
+function buyPlayer(i){
+let p=window.marketCandidates[i];
+if(state.money<p.price){alert("Orçamento insuficiente!");return}
+if(state.players.length>=30){alert("Seu elenco já tem 30 jogadores.");return}
+state.money-=p.price;
+state.players.push({...p,id:Date.now()});
+save();render();renderMarket();alert(p.name+" contratado!");
+}
+
+function resetCareer(){
+if(!confirm("Tem certeza que deseja apagar sua carreira e começar outra?"))return;
+localStorage.removeItem("brasfoot2026_full");
+state=null;
+document.getElementById("game").classList.add("hidden");
+document.getElementById("setup").classList.remove("hidden");
+document.getElementById("roundNotice").textContent="";
+}
+
+document.getElementById("clubChoice").innerHTML=clubs.map(c=>`<option>${c}</option>`).join("");
 </script>
 </body>
 </html>
