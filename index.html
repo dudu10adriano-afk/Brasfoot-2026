@@ -1,376 +1,52 @@
-
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BRASFOOT 2026</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BRASFOOT 2026</title>
 <style>
-:root{--bg:#08140f;--panel:#11251b;--panel2:#1b3527;--green:#28d889;--text:#f3fff7;--muted:#9bb5a5;--line:#294938}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:22px;background:linear-gradient(120deg,#0c492d,#08140f);border-bottom:1px solid var(--line)}
-header h1{margin:0;color:#55efa4;font-size:26px}
-header p{color:var(--muted);font-size:13px}
-main{max-width:1000px;margin:auto;padding:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}
-h2{font-size:19px;margin:0 0 13px}
-h3{font-size:15px;color:var(--green)}
-button,select{padding:11px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:white}
-button{cursor:pointer;margin:4px}
-.primary{background:var(--green);color:#062115;border:0;font-weight:bold}
-.danger{background:#792e2e;color:white}
-nav{display:flex;gap:5px;overflow:auto;margin:10px 0}
-nav button{white-space:nowrap}
-.hidden{display:none!important}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.stat{background:var(--panel2);padding:13px;border-radius:9px}
-.stat small{display:block;color:var(--muted);margin-bottom:6px}
-.stat strong{font-size:20px}
-select{width:100%;margin:5px 0}
-.muted{color:var(--muted);font-size:13px}
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
-td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:center}
-th{color:var(--green)}
-td:first-child,th:first-child{text-align:left}
-.player{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 3px;border-bottom:1px solid var(--line);font-size:13px}
-.tag{font-size:11px;color:var(--muted)}
-.match{display:flex;justify-content:space-between;gap:7px;align-items:center;padding:10px 3px;border-bottom:1px solid var(--line);font-size:12px}
-.match span{flex:1}
-.match span:last-child{text-align:right}
-.score{color:var(--green);font-weight:bold;white-space:nowrap}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.slot{background:var(--panel2);padding:10px;border-radius:9px;margin:6px 0}
-.slot label{font-size:12px;color:var(--green)}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
-@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
-</style>
-</head>
-<body>
-<header>
-<h1>⚽ BRASFOOT 2026</h1>
-<p>Seu clube. Sua história. Seu campeonato.</p>
-</header>
+:root{--g:#35d07f;--bg:#09130f;--p:#12221a;--line:#294334;--muted:#a8beb0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#effaf2;font:15px system-ui}header{padding:15px;background:#07100c;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}main{max-width:1050px;margin:18px auto;padding:0 12px}h1{margin:0}h1 b{color:var(--g)}nav{display:flex;gap:7px;overflow:auto;margin-top:12px}button,select{background:#1b3024;color:white;border:1px solid var(--line);border-radius:9px;padding:10px;cursor:pointer}button.active,.go{background:var(--g);color:#062014;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:15px}.wide{grid-column:1/-1}.muted{color:var(--muted)}.big{font-size:25px;font-weight:850}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted)}.hidden{display:none}.notice{padding:10px;background:#20392a;border-radius:9px;margin-top:10px}.scroll{overflow:auto}.tag{color:#9bf0bb;font-size:11px}@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}nav button{font-size:13px;padding:9px}}
+</style></head><body>
+<header><h1>BRASFOOT <b>2026</b></h1><div class="muted">MANAGER • MODO CARREIRA • QUATRO DIVISÕES</div><nav><button class="active" data-tab="inicio">Início</button><button data-tab="divisoes">Divisões</button><button data-tab="tabela">Classificação</button><button data-tab="jogos">Resultados</button><button data-tab="elenco">Elenco</button><button data-tab="historico">Histórico</button></nav></header>
 <main>
-<section id="setup" class="panel">
-<h2>🏆 Nova carreira</h2>
-<p class="muted">Escolha seu clube para começar.</p>
-<select id="clubChoice"></select>
-<button class="primary" onclick="startCareer()">ASSUMIR COMANDO</button>
-<button onclick="continueCareer()">CONTINUAR CARREIRA</button>
-<p id="notice" class="muted"></p>
-</section>
-
-<section id="game" class="hidden">
-<div class="panel">
-<h2 id="clubTitle"></h2>
-<div class="stats">
-<div class="stat"><small>Rodada</small><strong id="roundStat">0/38</strong></div>
-<div class="stat"><small>Pontos</small><strong id="pointsStat">0</strong></div>
-<div class="stat"><small>Orçamento</small><strong id="moneyStat"></strong></div>
-<div class="stat"><small>Moral</small><strong id="moraleStat"></strong></div>
-</div>
-</div>
-<nav>
-<button onclick="tab('home')">Início</button>
-<button onclick="tab('squad')">Elenco</button>
-<button onclick="tab('lineup')">Escalação</button>
-<button onclick="tab('tactics')">Táticas</button>
-<button onclick="tab('league')">Liga</button>
-<button onclick="tab('market')">Mercado</button>
-</nav>
-
-<section id="page-home">
-<div class="panel">
-<h2>📅 Próxima rodada</h2>
-<p id="nextInfo" class="muted"></p>
-<button class="primary" id="simulate" onclick="simulateRound()">SIMULAR RODADA COMPLETA</button>
-<p id="roundNotice" class="muted"></p>
-</div>
-<div class="panel"><h2>⚽ Resultados</h2><div id="results"></div></div>
-<div class="panel"><h2>📜 Histórico</h2><div id="history"></div></div>
-</section>
-
-<section id="page-squad" class="hidden">
-<div class="panel"><h2>👕 Elenco</h2><div id="squad"></div></div>
-</section>
-
-<section id="page-lineup" class="hidden">
-<div class="panel">
-<h2>🧠 Escalação titular</h2>
-<p class="muted">Escolha 11 jogadores diferentes. Os titulares não podem ocupar duas posições.</p>
-<div id="startingSlots"></div>
-<h3>🪑 Banco de reservas — 7 jogadores</h3>
-<div id="benchSlots"></div>
-<button class="primary" onclick="saveLineup()">SALVAR ESCALAÇÃO</button>
-<p id="lineupMessage" class="muted"></p>
-</div>
-</section>
-
-<section id="page-tactics" class="hidden">
-<div class="panel">
-<h2>🎯 Táticas</h2>
-<label>Formação</label>
-<select id="formation" onchange="saveTactics()">
-<option>4-2-3-1</option><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>5-3-2</option>
-</select>
-<label>Estilo</label>
-<select id="style" onchange="saveTactics()">
-<option>Equilibrado</option><option>Ofensivo</option><option>Defensivo</option><option>Contra-ataque</option><option>Posse de bola</option>
-</select>
-</div>
-</section>
-
-<section id="page-league" class="hidden">
-<div class="panel">
-<h2>🏆 Brasileirão Série A</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th></tr></thead>
-<tbody id="tableBody"></tbody>
-</table></div>
-</div>
-</section>
-
-<section id="page-market" class="hidden">
-<div class="panel"><h2>💰 Mercado</h2><div id="market"></div></div>
-</section>
-<div class="panel"><button class="danger" onclick="resetCareer()">NOVA CARREIRA</button></div>
-</section>
-</main>
-<footer>BRASFOOT 2026 • Futebol e gerenciamento</footer>
-
-<script>
-const clubs=["Athletico-PR","Atlético-MG","Bahia","Botafogo","Chapecoense","Corinthians","Coritiba","Cruzeiro","Flamengo","Fluminense","Grêmio","Internacional","Mirassol","Palmeiras","Red Bull Bragantino","Remo","Santos","São Paulo","Vasco","Vitória"];
-
-const inter=[
-["Gabriel Monteiro","GOL",28,"🇧🇷 Brasil",82,82,45,75,80],
-["Martín Sosa","GOL",24,"🇺🇾 Uruguai",76,77,40,70,76],
-["João Pedro","GOL",20,"🇧🇷 Brasil",71,73,38,68,70],
-["Lucas Farias","LD",26,"🇧🇷 Brasil",80,82,72,78,74],
-["Bruno Tavares","ZAG",29,"🇧🇷 Brasil",84,70,85,76,82],
-["Nicolás Herrera","ZAG",27,"🇺🇾 Uruguai",83,73,86,74,81],
-["Eduardo Martins","LE",25,"🇧🇷 Brasil",79,81,74,77,73],
-["Matías Rojas","ZAG",23,"🇵🇾 Paraguai",77,75,80,72,76],
-["Caio Nascimento","LD",21,"🇧🇷 Brasil",73,80,68,74,71],
-["Felipe Duarte","LE",22,"🇧🇷 Brasil",75,79,72,76,72],
-["Santiago Pérez","ZAG",24,"🇦🇷 Argentina",78,73,82,75,77],
-["Rafael Mendes","VOL",28,"🇧🇷 Brasil",84,72,83,85,84],
-["Diego Almeida","VOL",26,"🇧🇷 Brasil",81,75,79,82,81],
-["Tomás Benítez","MEI",25,"🇦🇷 Argentina",83,78,65,87,82],
-["Henrique Lopes","MC",23,"🇧🇷 Brasil",79,77,73,81,79],
-["Martín Cabrera","MC",22,"🇺🇾 Uruguai",78,80,70,79,78],
-["Lucas Azevedo","MEI",20,"🇧🇷 Brasil",74,78,62,80,73],
-["Enzo Ferreira","MC",24,"🇧🇷 Brasil",77,76,73,79,77],
-["Pedro Vasconcelos","ATA",27,"🇧🇷 Brasil",85,85,40,75,83],
-["Julián Acosta","PE",25,"🇦🇷 Argentina",83,87,45,80,82],
-["Matheus Ribeiro","PD",23,"🇧🇷 Brasil",81,86,43,78,80],
-["Kevin Castillo","ATA",22,"🇨🇴 Colômbia",80,84,42,73,78],
-["André Carvalho","ATA",21,"🇧🇷 Brasil",76,80,40,70,75],
-["Thiago Barros","PE",20,"🇧🇷 Brasil",74,82,42,72,73],
-["Facundo Silva","PD",24,"🇺🇾 Uruguai",78,83,45,75,77]
-];
-
-const first=["Lucas","Gabriel","Matheus","Pedro","João","Rafael","Bruno","Caio","Gustavo","Vitor","Diego","André","Samuel","Igor","Davi"];
-const last=["Silva","Santos","Oliveira","Costa","Souza","Pereira","Almeida","Lima","Ferreira","Carvalho","Rocha","Mendes"];
-const nationalities=[["🇧🇷 Brasil","Brasil"],["🇦🇷 Argentina","Argentina"],["🇺🇾 Uruguai","Uruguai"],["🇨🇴 Colômbia","Colômbia"],["🇵🇾 Paraguai","Paraguai"]];
-const positions=["GOL","ZAG","ZAG","LAT","LAT","VOL","VOL","MEI","MEI","ATA","ATA","ZAG","MC","ATA","LAT","GOL","VOL","MEI","PE","PD","ZAG","ATA","MC","LAT","ATA"];
-
-function generatedPlayers(){
-return positions.map((pos,i)=>{
-let n=nationalities[Math.floor(Math.random()*nationalities.length)];
-let o=70+Math.floor(Math.random()*16);
-return {id:i+1,name:first[Math.floor(Math.random()*first.length)]+" "+last[Math.floor(Math.random()*last.length)],pos,age:18+Math.floor(Math.random()*15),nat:n[0],ovr:o,pace:65+Math.floor(Math.random()*26),def:60+Math.floor(Math.random()*26),pass:65+Math.floor(Math.random()*26),shoot:65+Math.floor(Math.random()*26)};
-});
-}
-
-function interPlayers(){
-return inter.map((p,i)=>({id:i+1,name:p[0],pos:p[1],age:p[2],nat:p[3],ovr:p[4],pace:p[5],def:p[6],pass:p[7],shoot:p[8]}));
-}
-
-function emptyTable(){return clubs.map(name=>({name,pts:0,j:0,v:0,e:0,d:0,gp:0,gc:0,sg:0}))}
-
-function createSchedule(){
-let teams=[...clubs],firstHalf=[];
-for(let r=0;r<19;r++){
-let games=[];
-for(let i=0;i<10;i++){
-let a=teams[i],b=teams[19-i];
-if((r+i)%2===1)[a,b]=[b,a];
-games.push({home:a,away:b});
-}
-firstHalf.push(games);
-teams=[teams[0],teams[19],...teams.slice(1,19).slice(0,18)];
-}
-return [...firstHalf,...firstHalf.map(g=>g.map(x=>({home:x.away,away:x.home})))];
-}
-
-function fresh(club){
-let players=club==="Internacional"?interPlayers():generatedPlayers();
-let starters=players.slice(0,11).map(p=>p.id);
-let bench=players.slice(11,18).map(p=>p.id);
-return {club,round:0,table:emptyTable(),schedule:createSchedule(),players,money:25000000,morale:70,formation:"4-2-3-1",style:"Equilibrado",starters,bench,history:[],lastResults:[]};
-}
+<section id="inicio" class="tab"><div class="grid">
+<div class="card wide"><div class="muted">ESCOLHA SEU CLUBE NA SÉRIE A</div><select id="club" style="width:100%;margin:8px 0"></select><button class="go" id="assumir">Nova carreira</button> <button id="simular">Simular próxima rodada</button> <button id="proxima" class="hidden">Começar próxima temporada</button><div id="msg" class="notice">Escolha seu clube para iniciar.</div></div>
+<div class="card"><div class="muted">TEMPORADA / RODADA</div><div class="big" id="rodada">2026 • 0/38</div></div><div class="card"><div class="muted">ORÇAMENTO</div><div class="big" id="saldo">R$ 25,0 mi</div></div><div class="card"><div class="muted">CAMPANHA</div><div class="big" id="campanha">0V • 0E • 0D</div></div><div class="card"><div class="muted">PONTOS</div><div class="big" id="pontos">0</div></div>
+<div class="card wide"><h3>Último resultado</h3><div id="ultimo" class="muted">Nenhuma partida disputada.</div></div><div class="card wide"><b>Regras:</b><div class="muted">20 clubes nas Séries A, B e C; 96 clubes na Série D (16 grupos de 6). Sobem 4 e descem 4 entre cada divisão. Carreira sem limite de temporadas e histórico salvo neste aparelho.</div></div></div></section>
+<section id="divisoes" class="tab hidden"><div class="card"><h2>As quatro divisões</h2><div id="divisions"></div></div></section>
+<section id="tabela" class="tab hidden"><div class="card"><h2 id="tableTitle">Classificação</h2><select id="leagueSelect"></select><div id="table" class="scroll"></div></div></section>
+<section id="jogos" class="tab hidden"><div class="card"><h2>Resultados</h2><div id="matchList"></div></div></section>
+<section id="elenco" class="tab hidden"><div class="card"><h2>Elenco</h2><div class="muted">Jogadores fictícios.</div><div id="players"></div></div></section>
+<section id="historico" class="tab hidden"><div class="card"><h2>Histórico de temporadas</h2><div id="seasons"></div></div></section>
+</main><script>
+const A=["Athletico-PR","Atlético-MG","Bahia","Botafogo","Chapecoense","Corinthians","Coritiba","Cruzeiro","Flamengo","Fluminense","Grêmio","Internacional","Mirassol","Palmeiras","Red Bull Bragantino","Remo","Santos","São Paulo","Vasco","Vitória"];
+const B=["Criciúma","Goiás","Novorizontino","CRB","Avaí","Cuiabá","Atlético-GO","Operário-PR","Vila Nova","América-MG","Athletic-MG","Botafogo-SP","Fortaleza","Ceará","Juventude","Sport","Ponte Preta","Londrina","Náutico","São Bernardo"];
+const C=["Amazonas","Anápolis","Barra-SC","Botafogo-PB","Brusque","Caxias","Confiança","Ferroviária","Figueirense","Floresta","Guarani","Inter de Limeira","Itabaiana","Ituano","Maranhão","Maringá","Paysandu","Santa Cruz","Volta Redonda","Ypiranga-RS"];
+const D=[["Nacional-AM","Manaus-AM","Manauara-AM","GAS-RR","Monte Roraima-RR","São Raimundo-RR"],["Independência-AC","Galvez-AC","Humaitá-AC","Porto Velho-RO","Guaporé-RO","Araguaína-TO"],["Gama-DF","Brasiliense-DF","Luverdense-MT","Primavera-MT","Inhumas-GO","Aparecidense-GO"],["Capital-DF","Ceilândia-DF","Mixto-MT","Operário-MT","União-MT","Goiatuba-GO"],["Trem-AP","Oratório-AP","Tuna Luso-PA","Águia de Marabá-PA","Tocantinópolis-TO","Imperatriz-MA"],["Sampaio Corrêa-MA","Moto Club-MA","IAPE-MA","Maracanã-CE","Iguatu-CE","Parnahyba-PI"],["Ferroviário-CE","Tirol-CE","Atlético-CE","Altos-PI","Piauí-PI","Fluminense-PI"],["ABC-RN","América-RN","Laguna-RN","Sousa-PB","Maguary-PE","Central-PE"],["Retrô-PE","Decisão-PE","Serra Branca-PB","Treze-PB","Lagarto-SE","Sergipe-SE"],["ASA-AL","CSA-AL","CSE-AL","Jacuipense-BA","Atlético de Alagoinhas-BA","Juazeirense-BA"],["Uberlândia-MG","Betim-MG","CRAC-GO","ABECAT-GO","Operário-MS","Ivinhema-MS"],["Porto-BA","Rio Branco-ES","Vitória-ES","Real Noroeste-ES","Tombense-MG","Democrata-GV-MG"],["Madureira-RJ","Portuguesa-RJ","America-RJ","Portuguesa-SP","Água Santa-SP","Pouso Alegre-MG"],["Nova Iguaçu-RJ","Sampaio Corrêa-RJ","Maricá-RJ","XV de Piracicaba-SP","Noroeste-SP","Velo Clube-SP"],["Cianorte-PR","FC Cascavel-PR","Santa Catarina-SC","Joinville-SC","Guarany de Bagé-RS","São Luiz-RS"],["Blumenau-SC","Marcílio Dias-SC","São Joseense-PR","Azuriz-PR","São José-RS","Brasil de Pelotas-RS"]];
+const names=["Caio Nogueira","Breno Martins","Lucas Ferraz","Davi Monteiro","Rafael Tavares","Enzo Ribeiro","Murilo Costa","Igor Almeida","Matheus Pires","Samuel Rocha","Pedro Viana","André Bastos","João Miguel","Vitor Hugo","Nicolas Freitas","Gustavo Reis","Gabriel Monteiro","Thiago Barros","Felipe Duarte","Ruan Esteves"],pos=["GOL","ZAG","ZAG","LD","LE","VOL","VOL","MC","MEI","PE","PD","ATA","ATA","ZAG","MC","GOL","GOL","PE","LE","MEI"];
+const $=id=>document.getElementById(id),money=n=>"R$ "+n.toFixed(1).replace(".",",")+" mi";
 let state=null;
-function save(){localStorage.setItem("brasfoot2026_full",JSON.stringify(state))}
-function load(){try{let x=JSON.parse(localStorage.getItem("brasfoot2026_full"));if(x&&x.table&&x.schedule&&x.players)return x}catch(e){}return null}
-function startCareer(){state=fresh(document.getElementById("clubChoice").value);save();openGame()}
-function continueCareer(){state=load();if(!state){document.getElementById("notice").textContent="Nenhuma carreira encontrada.";return}openGame()}
-function openGame(){
-document.getElementById("setup").classList.add("hidden");
-document.getElementById("game").classList.remove("hidden");
-document.getElementById("formation").value=state.formation;
-document.getElementById("style").value=state.style;
-render();
-}
-function tab(name){
-["home","squad","lineup","tactics","league","market"].forEach(x=>document.getElementById("page-"+x).classList.toggle("hidden",x!==name));
-if(name==="squad")renderSquad();
-if(name==="lineup")renderLineup();
-if(name==="league")renderTable();
-if(name==="market")renderMarket();
-}
-function team(name){return state.table.find(t=>t.name===name)}
-function selectedPlayers(){return state.players.filter(p=>state.starters.includes(p.id))}
-function teamStrength(name){
-if(name!==state.club)return 70+(clubs.indexOf(name)%5)*1.5+Math.random()*8;
-let list=selectedPlayers();
-let avg=list.length?list.reduce((a,p)=>a+p.ovr,0)/list.length:75;
-let bonus=0;
-if(state.style==="Ofensivo")bonus+=2;
-if(state.style==="Defensivo")bonus-=1;
-if(state.style==="Contra-ataque")bonus+=1;
-if(state.formation==="4-2-3-1")bonus+=1;
-return avg+bonus+(Math.random()*6-3);
-}
-
-// Distribuição de gols: placares baixos são comuns, mas goleadas também podem acontecer.
-function randomGoals(strengthDiff){
-let roll=Math.random();
-let goals;
-if(roll<.12)goals=0;
-else if(roll<.32)goals=1;
-else if(roll<.56)goals=2;
-else if(roll<.75)goals=3;
-else if(roll<.87)goals=4;
-else if(roll<.95)goals=5;
-else if(roll<.985)goals=6;
-else goals=7;
-let adjustment=Math.round(strengthDiff/18);
-return Math.max(0,Math.min(8,goals+adjustment));
-}
-function playMatch(home,away){
-let hs=teamStrength(home)+(home===state.club?2:0);
-let as=teamStrength(away);
-let diff=hs-as;
-let hg=randomGoals(diff);
-let ag=randomGoals(-diff);
-return {home,away,hg,ag};
-}
-function updateTable(m){
-let h=team(m.home),a=team(m.away);
-h.j++;a.j++;h.gp+=m.hg;h.gc+=m.ag;a.gp+=m.ag;a.gc+=m.hg;
-h.sg=h.gp-h.gc;a.sg=a.gp-a.gc;
-if(m.hg>m.ag){h.v++;h.pts+=3;a.d++}
-else if(m.hg<m.ag){a.v++;a.pts+=3;h.d++}
-else{h.e++;a.e++;h.pts++;a.pts++}
-}
-function simulateRound(){
-if(state.round>=38)return alert("Campeonato encerrado!");
-if(state.club==="Internacional"&&state.starters.length!==11)return alert("Escolha os 11 titulares antes de jogar!");
-let results=state.schedule[state.round].map(g=>playMatch(g.home,g.away));
-results.forEach(updateTable);
-let mine=results.find(m=>m.home===state.club||m.away===state.club);
-if(mine){
-let goals=mine.home===state.club?mine.hg:mine.ag;
-let against=mine.home===state.club?mine.ag:mine.hg;
-if(goals>against){state.morale=Math.min(100,state.morale+4);state.money+=800000}
-else if(goals<against){state.morale=Math.max(0,state.morale-5);state.money+=250000}
-else state.money+=450000;
-}
-state.round++;state.lastResults=results;
-state.history.unshift({round:state.round,results});
-save();render();
-document.getElementById("roundNotice").textContent="Rodada "+state.round+" concluída: 10 partidas disputadas!";
-}
-function render(){
-document.getElementById("clubTitle").textContent="🏟️ "+state.club;
-document.getElementById("roundStat").textContent=state.round+"/38";
-document.getElementById("pointsStat").textContent=team(state.club).pts;
-document.getElementById("moneyStat").textContent="R$ "+(state.money/1000000).toFixed(1)+" mi";
-document.getElementById("moraleStat").textContent=state.morale;
-document.getElementById("nextInfo").textContent=state.round<38?"Rodada "+(state.round+1)+" • 10 partidas": "Campeonato encerrado!";
-document.getElementById("simulate").disabled=state.round>=38;
-renderResults();renderHistory();renderTable();
-}
-function renderResults(){
-document.getElementById("results").innerHTML=state.lastResults.length?state.lastResults.map(m=>`<div class="match"><span>${m.home}</span><b class="score">${m.hg} x ${m.ag}</b><span>${m.away}</span></div>`).join(""):'<p class="muted">Nenhuma rodada disputada.</p>';
-}
-function renderHistory(){
-document.getElementById("history").innerHTML=state.history.slice(0,5).map(h=>`<h3>Rodada ${h.round}</h3>`+h.results.map(m=>`<div class="match"><span>${m.home}</span><b class="score">${m.hg} x ${m.ag}</b><span>${m.away}</span></div>`).join("")).join("")||'<p class="muted">Histórico vazio.</p>';
-}
-function renderTable(){
-let sorted=[...state.table].sort((a,b)=>b.pts-a.pts||b.v-a.v||b.sg-a.sg||b.gp-a.gp);
-document.getElementById("tableBody").innerHTML=sorted.map((t,i)=>`<tr><td>${i+1}</td><td>${t.name}${t.name===state.club?" ⭐":""}</td><td><b>${t.pts}</b></td><td>${t.j}</td><td>${t.v}</td><td>${t.e}</td><td>${t.d}</td><td>${t.gp}</td><td>${t.gc}</td><td>${t.sg}</td></tr>`).join("");
-}
-function renderSquad(){
-document.getElementById("squad").innerHTML=state.players.map(p=>`<div class="player"><span><b>${p.name}</b><br><span class="tag">${p.pos} • ${p.age} anos • ${p.nat}</span><br><span class="tag">Ritmo ${p.pace} | Defesa ${p.def} | Passe ${p.pass} | Finalização ${p.shoot}</span></span><b>${p.ovr}</b></div>`).join("");
-}
-function playerOptions(selected){
-return state.players.map(p=>`<option value="${p.id}" ${p.id===selected?"selected":""}>${p.name} • ${p.pos} • ${p.ovr} • ${p.nat}</option>`).join("");
-}
-function renderLineup(){
-let starters=document.getElementById("startingSlots");
-starters.innerHTML="";
-for(let i=0;i<11;i++){
-let id=state.starters[i]||state.players[i]?.id;
-starters.innerHTML+=`<div class="slot"><label>TITULAR ${i+1}</label><select id="start${i}">${playerOptions(id)}</select></div>`;
-}
-let bench=document.getElementById("benchSlots");
-bench.innerHTML="";
-for(let i=0;i<7;i++){
-let id=state.bench[i]||state.players[i+11]?.id;
-bench.innerHTML+=`<div class="slot"><label>RESERVA ${i+1}</label><select id="bench${i}">${playerOptions(id)}</select></div>`;
-}
-}
-function saveLineup(){
-let starters=Array.from({length:11},(_,i)=>Number(document.getElementById("start"+i).value));
-let bench=Array.from({length:7},(_,i)=>Number(document.getElementById("bench"+i).value));
-if(new Set(starters).size!==11){document.getElementById("lineupMessage").textContent="Não pode repetir jogadores entre os titulares.";return}
-if(new Set(bench).size!==7||bench.some(id=>starters.includes(id))){document.getElementById("lineupMessage").textContent="Não pode repetir jogadores entre titulares e reservas.";return}
-state.starters=starters;state.bench=bench;save();
-document.getElementById("lineupMessage").textContent="Escalação salva com sucesso! 🔴⚪";
-}
-function saveTactics(){state.formation=document.getElementById("formation").value;state.style=document.getElementById("style").value;save()}
-function renderMarket(){
-let candidates=[
-{name:"Thiago Moreira",pos:"ATA",age:22,nat:"🇧🇷 Brasil",ovr:76,price:6500000},
-{name:"Rafael Nunes",pos:"MEI",age:24,nat:"🇧🇷 Brasil",ovr:74,price:5200000},
-{name:"Lucas Andrade",pos:"ZAG",age:25,nat:"🇦🇷 Argentina",ovr:73,price:4500000},
-{name:"Pedro Henrique",pos:"VOL",age:21,nat:"🇺🇾 Uruguai",ovr:75,price:5500000},
-{name:"Bruno Martins",pos:"GOL",age:23,nat:"🇧🇷 Brasil",ovr:72,price:3500000}
-];
-window.candidates=candidates;
-document.getElementById("market").innerHTML=candidates.map((p,i)=>`<div class="player"><span><b>${p.name}</b><br><span class="tag">${p.pos} • ${p.age} anos • ${p.nat} • ${p.ovr} OVR</span><br>R$ ${(p.price/1000000).toFixed(1)} mi</span><button class="primary" onclick="buy(${i})">Contratar</button></div>`).join("");
-}
-function buy(i){
-let p=window.candidates[i];
-if(state.money<p.price)return alert("Orçamento insuficiente!");
-if(state.players.length>=30)return alert("Elenco cheio!");
-let id=Math.max(...state.players.map(x=>x.id))+1;
-state.money-=p.price;
-state.players.push({...p,id,pace:75,def:65,pass:75,shoot:75});
-save();render();renderMarket();
-alert(p.name+" contratado!");
-}
-function resetCareer(){
-if(!confirm("Apagar a carreira atual?"))return;
-localStorage.removeItem("brasfoot2026_full");
-state=null;
-document.getElementById("game").classList.add("hidden");
-document.getElementById("setup").classList.remove("hidden");
-}
-document.getElementById("clubChoice").innerHTML=clubs.map(c=>`<option>${c}</option>`).join("");
-</script>
-</body>
-</html>
+function tableOf(list){return list.map(club=>({club,p:0,j:0,v:0,e:0,d:0,gp:0,gc:0,sg:0}))}
+function makeGroups(list){let z=shuffle(list),out=[];for(let i=0;i<z.length;i+=6)out.push(schedule6(z.slice(i,i+6)));return out}
+function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function schedule6(g){let a=[...g],out=[];for(let r=0;r<5;r++){let games=[];for(let i=0;i<3;i++)games.push([a[i],a[5-i]]);out.push(games);a=[a[0],a[5],a[1],a[2],a[3],a[4]]}return out.concat(out.map(r=>r.map(([h,v])=>[v,h])))}
+function create(club){let leagues={A:[...A],B:[...B],C:[...C],D:D.flat()};return{year:2026,club,division:"A",round:0,dRound:0,budget:25,players:names.map((n,i)=>({name:n,pos:pos[i],ovr:60+Math.floor(Math.random()*23),age:19+Math.floor(Math.random()*14)})),leagues,tables:{A:tableOf(A),B:tableOf(B),C:tableOf(C),D:tableOf(D.flat())},results:[],seasons:[],finished:false,groups:makeGroups(D.flat())}}
+function rank(t){return [...t].sort((a,b)=>b.p-a.p||b.sg-a.sg||b.gp-a.gp||a.club.localeCompare(b.club))}
+function update(k,h,a,x,y){let t=state.tables[k];for(let [n,gf,ga] of [[h,x,y],[a,y,x]]){let z=t.find(q=>q.club===n);z.j++;z.gp+=gf;z.gc+=ga;z.sg+=gf-ga;if(gf>ga){z.v++;z.p+=3}else if(gf===ga){z.e++;z.p++}else z.d++}}
+function goal(){return Math.floor(Math.random()*5)}
+function roundLeague(k,r){let list=shuffle(state.leagues[k]),out=[];for(let i=0;i<list.length;i+=2){let h=list[i],a=list[i+1],x=goal(),y=goal();if(k==="A"&&(h===state.club||a===state.club)){let avg=state.players.reduce((s,p)=>s+p.ovr,0)/Math.max(1,state.players.length),mine=Math.max(0,Math.floor(Math.random()*4+(avg-70)/18));if(h===state.club)x=mine;else y=mine}update(k,h,a,x,y);out.push({k,r,h,a,x,y})}return out}
+function simulate(){if(!state){$("msg").textContent="Comece uma carreira primeiro.";return}if(state.finished)return;
+state.round++;let games=[];["A","B","C"].forEach(k=>games.push(...roundLeague(k,state.round)));
+if(state.dRound<10){let r=state.dRound;D.forEach((g,i)=>state.groups[i][r].forEach(([h,a])=>{let x=goal(),y=goal();update("D",h,a,x,y);games.push({k:"D",r:r+1,h,a,x,y,group:i+1})}));state.dRound++}
+state.results.unshift(...games);let mine=games.find(m=>m.k===state.division&&(m.h===state.club||m.a===state.club));if(mine)$("ultimo").textContent=`${mine.h} ${mine.x} x ${mine.y} ${mine.a}`;
+if(state.round>=38){finish();return}save();render();$("msg").textContent=`Rodada ${state.round} simulada! Série D: ${state.dRound}/10 rodadas de grupos.`}
+function finish(){state.finished=true;let a=rank(state.tables.A),b=rank(state.tables.B),c=rank(state.tables.C),d=rank(state.tables.D);let movement={upB:b.slice(0,4).map(x=>x.club),downA:a.slice(-4).map(x=>x.club),upC:c.slice(0,4).map(x=>x.club),downB:b.slice(-4).map(x=>x.club),upD:d.slice(0,4).map(x=>x.club),downC:c.slice(-4).map(x=>x.club)};
+state.seasons.unshift({year:state.year,champion:a[0].club,movement});state.movement=movement;save();render();$("msg").textContent=`Fim de ${state.year}! Campeão da Série A: ${a[0].club}. Quatro sobem e quatro descem em cada divisão.`}
+function nextSeason(){if(!state?.finished)return;let m=state.movement,L=state.leagues;function move(from,to,up,down){L[from]=L[from].filter(x=>!up.includes(x)).concat(down);L[to]=L[to].filter(x=>!down.includes(x)).concat(up)}move("B","A",m.upB,m.downA);move("C","B",m.upC,m.downB);move("D","C",m.upD,m.downC);state.division=["A","B","C","D"].find(k=>L[k].includes(state.club));state.year++;state.round=state.dRound=0;state.finished=false;state.movement=null;state.tables={A:tableOf(L.A),B:tableOf(L.B),C:tableOf(L.C),D:tableOf(L.D)};state.results=[];state.groups=makeGroups(L.D);state.budget+=5;state.players.forEach(p=>{p.age++;if(p.age<30&&Math.random()<.35)p.ovr=Math.min(90,p.ovr+1);if(p.age>32&&Math.random()<.35)p.ovr=Math.max(45,p.ovr-1)});if(Math.random()<.35)state.players.splice(Math.floor(Math.random()*state.players.length),1);state.players.push({name:"Promessa da base "+state.year,pos:pos[Math.floor(Math.random()*pos.length)],ovr:58+Math.floor(Math.random()*12),age:17});save();render();$("msg").textContent=`Temporada ${state.year} iniciada. ${state.club} está na Série ${state.division}.`}
+function save(){localStorage.setItem("brasfoot_2026_career_v2",JSON.stringify(state))}
+function load(){try{state=JSON.parse(localStorage.getItem("brasfoot_2026_career_v2"))}catch(e){state=null}}
+function render(){if(!state)return;$("rodada").textContent=`${state.year} • ${state.round}/38`;$("saldo").textContent=money(state.budget);let t=state.tables[state.division].find(x=>x.club===state.club);$("campanha").textContent=t?`${t.v}V • ${t.e}E • ${t.d}D`:"0V • 0E • 0D";$("pontos").textContent=t?.p||0;$("players").innerHTML=state.players.map(p=>`<div class="row"><span>${p.name} <small class="muted">${p.pos} • ${p.age} anos</small></span><b>${p.ovr}</b></div>`).join("");$("proxima").classList.toggle("hidden",!state.finished);$("simular").disabled=state.finished;renderDivisions();renderTable();renderResults();renderSeasons()}
+function renderDivisions(){$("divisions").innerHTML=["A","B","C","D"].map(k=>`<div class="row"><span><b>Série ${k}</b><br><small class="muted">${k==="D"?"16 grupos de 6": "Pontos corridos"}</small></span><b>${state.leagues[k].length} clubes</b></div>`).join("")}
+function renderTable(){let k=$("leagueSelect").value||state.division;let data=rank(state.tables[k]);$("tableTitle").textContent="Classificação — Série "+k;$("table").innerHTML=`<table><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th></tr>${data.map((x,i)=>`<tr style="${x.club===state.club?'background:#1d3c2a':''}"><td>${i+1}</td><td>${x.club}</td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.gp}</td><td>${x.gc}</td><td>${x.sg}</td></tr>`).join("")}</table>`}
+function renderResults(){$("matchList").innerHTML=state.results.slice(0,220).map(m=>`<div class="row"><span><small class="tag">Série ${m.k}${m.group?" • Grupo "+m.group:""} • Rodada ${m.r}</small><br>${m.h} x ${m.a}</span><b>${m.x}–${m.y}</b></div>`).join("")||"Os resultados aparecerão após a primeira rodada."}
+function renderSeasons(){$("seasons").innerHTML=state.seasons.map(s=>{let m=s.movement;return `<div class="card" style="margin:10px 0"><b>Temporada ${s.year}</b><div>Campeão: <b>${s.champion}</b></div><small class="muted">B→A: ${m.upB.join(", ")}<br>A→B: ${m.downA.join(", ")}<br>C→B: ${m.upC.join(", ")}<br>B→C: ${m.downB.join(", ")}<br>D→C: ${m.upD.join(", ")}<br>C→D: ${m.downC.join(", ")}</small></div>`}).join("")||"O histórico aparece ao terminar a primeira temporada."}
+$("assumir").onclick=()=>{if(state&&!confirm("Nova carreira substituirá o save atual. Continuar?"))return;state=create($("club").value);save();render();$("msg").textContent=`Você assumiu o ${state.club}. Boa temporada!`;$("ultimo").textContent="Nenhuma partida disputada."};
+$("simular").onclick=simulate;$("proxima").onclick=nextSeason;$("leagueSelect").innerHTML=["A","B","C","D"].map(k=>`<option value="${k}">Série ${k}</option>`).join("");$("leagueSelect").onchange=renderTable;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
+load();$("club").innerHTML=A.map(x=>`<option>${x}</option>`).join("");if(state){if(!state.groups)state.groups=makeGroups(L.D);render();$("msg").textContent=`Carreira carregada: ${state.club} • ${state.year}.`}else render();
+</script></body></html>
