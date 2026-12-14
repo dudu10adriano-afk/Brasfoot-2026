@@ -15,7 +15,7 @@
 <section id="estaduais" class="tab hidden"><div class="card"><h2>Campeonatos estaduais</h2><p class="muted">27 competições • fase classificatória, semifinais e final; campeão definido pelo vencedor da final.</p><select id="stateSelect"></select><div id="stateChamp"></div></div></section>
 <section id="calendario" class="tab hidden"><div class="card"><h2>Calendário da temporada</h2><p class="muted">Programação anual das competições. As datas são uma referência de calendário do jogo.</p><div id="calendarView"></div></div></section><section id="copa" class="tab hidden"><div class="card"><h2>🏆 Copa do Brasil</h2><p class="muted">92 clubes • começa depois dos estaduais • uma fase a cada 3 rodadas do Brasileirão • jogo único e pênaltis em caso de empate.</p><div id="copaView"></div><button id="copaNext" class="go" disabled>Avanço automático a cada 3 rodadas</button></div></section>
 <section id="europa" class="tab hidden"><div class="card"><h2>🌍 Ligas Europeias</h2><p class="muted">8 campeonatos • Alemanha, Espanha, Inglaterra, França, Itália, Turquia, Portugal e Holanda • pontos corridos, turno e returno.</p><select id="euroSelect"></select><div id="euroView"></div></div></section>
-<section id="america" class="tab hidden"><div class="card"><h2>🌎 Campeonatos da América do Sul</h2><p class="muted">Ligas nacionais independentes • pontos corridos • turno e returno • campeão pela tabela. Simulam junto com cada rodada do Brasileirão.</p><select id="saSelect"></select><div id="saView"></div></div></section><section id="libertadores" class="tab hidden"><div class="card"><h2>🏆 CONMEBOL Libertadores</h2><p class="muted">32 clubes • participantes iniciais definidos no começo da temporada; nas temporadas seguintes, vagas pelas ligas nacionais e títulos continentais • 8 grupos de 4.</p><div id="libView"></div></div></section><section id="sulamericana" class="tab hidden"><div class="card"><h2>🏆 CONMEBOL Sul-Americana</h2><p class="muted">32 clubes • 8 grupos de 4 • 6 rodadas • mata-mata até a final. Eliminados da 3ª fase da Pré-Libertadores entram no mata-mata.</p><div id="sulaView"></div></div></section>
+<section id="america" class="tab hidden"><div class="card"><h2>🌎 Campeonatos da América do Sul</h2><p class="muted">Ligas nacionais independentes • pontos corridos • turno e returno • campeão pela tabela. Simulam junto com cada rodada do Brasileirão.</p><select id="saSelect"></select><div id="saView"></div></div></section><section id="libertadores" class="tab hidden"><div class="card"><h2>🏆 CONMEBOL Libertadores</h2><p class="muted">32 clubes • participantes iniciais definidos no começo da temporada; nas temporadas seguintes, vagas pelas ligas nacionais e títulos continentais • 8 grupos de 4.</p><div id="libView"></div></div></section><section id="sulamericana" class="tab hidden"><div class="card"><h2>🏆 CONMEBOL Sul-Americana</h2><p class="muted">32 clubes • 8 grupos de 4 • 6 rodadas • mata-mata até a final. 4 eliminados da 3ª fase da Pré-Libertadores entram na fase de grupos.</p><div id="sulaView"></div></div></section>
 <section id="elenco" class="tab hidden"><div class="card"><h2 id="rosterTitle">Elenco</h2><div class="muted">Elenco personalizado quando disponível; nacionalidade, posição, idade e características.</div><div id="players"></div></div></section>
 <section id="historico" class="tab hidden"><div class="card"><h2>Histórico de temporadas</h2><div id="seasons"></div></div></section>
 </main><script>const A=["Athletico-PR","Atlético-MG","Bahia","Botafogo","Chapecoense","Corinthians","Coritiba","Cruzeiro","Flamengo","Fluminense","Grêmio","Internacional","Mirassol","Palmeiras","Red Bull Bragantino","Remo","Santos","São Paulo","Vasco","Vitória"];
@@ -82,7 +82,16 @@ const SULA_COUNTRY = {
 "Jorge Wilstermann":"Bolívia","Oriente Petrolero":"Bolívia","Blooming":"Bolívia","Nacional Potosí":"Bolívia",
 "Metropolitanos":"Venezuela","Carabobo":"Venezuela","Monagas":"Venezuela","Puerto Cabello":"Venezuela"
 };
-function buildSulaPrelimMatches(clubs){let matches=[];for(let i=0;i<clubs.length;i+=2)matches.push({h:clubs[i],a:clubs[i+1],played:false});return matches;}
+function buildSulaPrelimMatches(clubs){
+ // Sorteio nacional: cada associação sorteia seus quatro representantes em dois confrontos.
+ const countries=["Colômbia","Chile","Uruguai","Equador","Paraguai","Peru","Bolívia","Venezuela"];
+ const matches=[];
+ for(const country of countries){
+  const pot=shuffle(clubs.filter(c=>SULA_COUNTRY[c]===country));
+  for(let i=0;i+1<pot.length;i+=2)matches.push({country,h:pot[i],a:pot[i+1],played:false});
+ }
+ return shuffle(matches);
+}
 function qualifySudamericanaNextSeason(){
  // As vagas da temporada seguinte são calculadas pela classificação FINAL das ligas.
  // Um único conjunto de bloqueio impede que um clube receba duas vagas continentais.
@@ -119,16 +128,41 @@ function initSudamericana(custom=null){
 function recordSula(table,h,a,x,y){libRecord(table,h,a,x,y);}
 function sulaKnockout(stage,teams){let winners=[];for(let i=0;i<teams.length;i+=2){let h=teams[i],a=teams[i+1];if(!h||!a)continue;let x=goal(),y=goal();if(x===y)x++;let w=x>y?h:a;winners.push(w);state.sudamericana.history.unshift({stage,h,a,x,y,w});state.results.unshift({k:"Sul-Americana",h,a,x,y,stage:stage+" • classificado: "+w});}return winners;}
 function startSudamericanaGroups(s){
- let drop=(s.libertadoresDropouts||[]).slice(0,4);if(drop.length!==4)return false;
- let entrants=[...s.direct,...s.prelimWinners,...drop];if(entrants.length!==32||new Set(entrants).size!==32)return false;
- let draw=shuffle(entrants);s.entrants=entrants;s.groups=[];
- for(let i=0;i<8;i++){let teams=draw.slice(i*4,i*4+4);s.groups.push({name:String.fromCharCode(65+i),clubs:teams,table:tableOf(teams),schedule:schedule6(teams)});}
- s.groupRound=0;s.phase="Fase de grupos";return true;
+ // Sorteio automático quando a preliminar da Sula e a 3ª fase da Pré-Libertadores terminarem.
+ if(!s || s.phase==="Fase de grupos" || s.groups?.length===8)return true;
+ const matches=s.prelimMatches||[];
+ if(!matches.length || !matches.every(m=>m.played && m.w))return false;
+ const drop=[...new Set((s.libertadoresDropouts||[]).filter(Boolean))];
+ if(drop.length!==4)return false;
+ const direct=[...new Set((s.direct||[]).filter(Boolean))];
+ if(direct.length!==12)return false;
+ const used=new Set([...direct,...drop]);
+ const winners=[];
+ for(const m of matches){
+  let pick=m.w;
+  if(!pick || used.has(pick))pick=(m.w===m.h?m.a:m.h);
+  if(pick && !used.has(pick)){winners.push(pick);used.add(pick);}
+ }
+ if(winners.length!==16){s.groupError=`A preliminar terminou, mas só foi possível confirmar ${winners.length} dos 16 classificados únicos.`;return false;}
+ const entrants=[...direct,...winners,...drop];
+ if(entrants.length!==32 || new Set(entrants).size!==32){s.groupError="Não foi possível montar 32 participantes únicos para o sorteio dos grupos.";return false;}
+ const draw=shuffle(entrants);s.prelimWinners=winners.slice();s.entrants=draw;s.groups=[];
+ for(let i=0;i<8;i++){const teams=draw.slice(i*4,i*4+4);s.groups.push({name:String.fromCharCode(65+i),clubs:teams,table:tableOf(teams),schedule:schedule6(teams)});}
+ s.groupRound=0;s.groupError=null;s.phase="Fase de grupos";s.groupDrawnAt=Date.now();return true;
 }
+function tryStartSudamericanaGroups(){
+ const s=state?.sudamericana;
+ if(!s || s.phase==="Fase de grupos" || s.champion)return false;
+ if(!(s.prelimMatches||[]).length || !(s.prelimMatches||[]).every(m=>m.played))return false;
+ const started=startSudamericanaGroups(s);
+ if(started){save();render();}
+ return started;
+}
+
 function advanceSudamericana(){let s=state.sudamericana;if(!s?.ready||s.champion)return;
  if(s.phase==="Fase preliminar"){
   for(let m of s.prelimMatches){if(m.played)continue;let x=goal(),y=goal();if(x===y)x++;m.x=x;m.y=y;m.played=true;m.w=x>y?m.h:m.a;s.prelimWinners.push(m.w);s.history.unshift({stage:"Fase preliminar • classificado",h:m.h,a:m.a,x,y,w:m.w});state.results.unshift({k:"Sul-Americana",h:m.h,a:m.a,x,y,stage:"Fase preliminar • classificado: "+m.w});}
-  if(s.prelimMatches.every(m=>m.played)){let drop=(s.libertadoresDropouts||[]).slice(0,4);if(drop.length===4){startSudamericanaGroups(s);}else{s.phase="Aguardando eliminados da Pré-Libertadores";}}
+  if(s.prelimMatches.every(m=>m.played)){s.phase="Aguardando eliminados da Pré-Libertadores";tryStartSudamericanaGroups();}
  }
  else if(s.phase==="Aguardando eliminados da Pré-Libertadores"){
   if(startSudamericanaGroups(s))return;
@@ -152,7 +186,8 @@ function advanceSudamericana(){let s=state.sudamericana;if(!s?.ready||s.champion
  else if(s.phase==="Final"){let [h,a]=s.bracket;let x=goal(),y=goal();if(x===y)x++;s.champion=x>y?h:a;s.history.unshift({stage:"Final",h,a,x,y,w:s.champion});state.results.unshift({k:"Sul-Americana",h,a,x,y,stage:"Final • campeão: "+s.champion});s.phase="Encerrada";}
 }
 function renderSudamericana(){if(!state)return;let s=state.sudamericana||initSudamericana();let html=`<div class="notice"><b>Temporada ${s.year} • ${s.phase}</b><br>Formato CONMEBOL: 12 vagas diretas pela classificação das ligas (Brasil e Argentina) + 16 classificados da preliminar + 4 eliminados da Pré-Libertadores • 8 grupos de 4${s.champion?`<br>🏆 Campeão: <b>${s.champion}</b>`:""}</div>`;
- if(s.phase==="Fase preliminar"||s.phase==="Aguardando eliminados da Pré-Libertadores")html+=`<h3>Classificados diretos • Brasil e Argentina (12)</h3>`+s.direct.map((c,i)=>`<div class="row"><span>${i+1}. ${c}</span><small class="tag">${SULA_COUNTRY[c]}</small></div>`).join("")+`<h3>Fase preliminar • 32 clubes disputam 16 vagas</h3>`+s.prelimMatches.map(m=>`<div class="row"><span>${m.h} x ${m.a}</span><b>${m.played?`${m.x}–${m.y} • ${m.w}`:"Aguardando"}</b></div>`).join("")+`<h3>Eliminados da Pré-Libertadores</h3><p class="muted">4 vagas reservadas para a fase de grupos.</p>`;
+ if(s.phase==="Fase preliminar"||s.phase==="Aguardando eliminados da Pré-Libertadores")html+=`<h3>Classificados diretos • Brasil e Argentina (12)</h3>`+s.direct.map((c,i)=>`<div class="row"><span>${i+1}. ${c}</span><small class="tag">${SULA_COUNTRY[c]}</small></div>`).join("")+`<h3>Fase preliminar • sorteio nacional: 2 confrontos por país</h3>`+s.prelimMatches.map(m=>`<div class="row"><span><small class="tag">${m.country||SULA_COUNTRY[m.h]||"País"}</small><br>${m.h} x ${m.a}</span><b>${m.played?`${m.x}–${m.y} • ${m.w}`:"Aguardando"}</b></div>`).join("")+`<h3>Eliminados da Pré-Libertadores</h3><p class="muted">4 vagas reservadas para a fase de grupos.</p>`;
+ if(s.groupError)html+=`<div class="notice">⚠️ ${s.groupError} Confira os participantes da preliminar e os eliminados da Pré-Libertadores.</div>`;
  if(s.entrants?.length)html+=`<h3>Participantes da fase de grupos (${s.entrants.length}/32)</h3>`+s.entrants.map((c,i)=>`<div class="row"><span>${i+1}. ${c}</span><small class="tag">${SULA_COUNTRY[c]||"País"}</small></div>`).join("");
  if(s.groups?.length)html+=`<h3>Fase de grupos • rodada ${s.groupRound}/6</h3><div class="grid">`+s.groups.map(g=>`<div class="card"><b>Grupo ${g.name}</b>${standingsTable(rank(g.table),false)}</div>`).join("")+`</div>`;
  if(s.playoff?.length)html+=`<h3>Playoffs das oitavas • segundos da Sul-Americana x terceiros da Libertadores</h3>`+s.playoff.map(m=>`<div class="row"><span>${m.h} x ${m.a}</span><b>${m.played?`${m.x}–${m.y} • ${m.w}`:"Aguardando"}</b></div>`).join("");
@@ -200,7 +235,7 @@ function advanceLibPreliminary(){
  }else if(l.preRound===2){
   let draw=shuffle(l.preliminary.slice(0,8)),w=[],losers=[];
   for(let i=0;i<8;i+=2){let h=draw[i],a=draw[i+1],x=goal(),y=goal();if(x===y)x++;let win=x>y?h:a,lose=x>y?a:h;w.push(win);losers.push(lose);l.preHistory.unshift({stage:"3ª fase",h,a,x,y,w:win});state.results.unshift({k:"Libertadores",h,a,x,y,stage:"Pré-Libertadores • 3ª fase • classificado: "+win});}
-  state.sudamericana=state.sudamericana||initSudamericana();if(state.year===2026&&(!state.sudamericana.preseasonFixed2026||state.sudamericana.sulaFormatVersion!==4)){state.sudamericana=initSudamericana();}state.sudamericana.libertadoresDropouts=losers;if(state.sudamericana.phase==="Aguardando eliminados da Pré-Libertadores")startSudamericanaGroups(state.sudamericana);l.preliminary=[];l.preRound=3;buildLibGroups(l,w);
+  state.sudamericana=state.sudamericana||initSudamericana();if(state.year===2026&&(!state.sudamericana.preseasonFixed2026||state.sudamericana.sulaFormatVersion!==4)){state.sudamericana=initSudamericana();}state.sudamericana.libertadoresDropouts=losers;tryStartSudamericanaGroups();l.preliminary=[];l.preRound=3;buildLibGroups(l,w);
  }
 }
 function libRecord(table,h,a,x,y){for(let [club,gf,ga] of [[h,x,y],[a,y,x]]){let z=table.find(q=>q.club===club);z.j++;z.gp+=gf;z.gc+=ga;z.sg=z.gp-z.gc;if(gf>ga){z.v++;z.p+=3}else if(gf===ga){z.e++;z.p++}else z.d++;}}
