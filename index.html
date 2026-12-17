@@ -208,7 +208,7 @@ function qualifySudamericanaNextSeason(){
  // As vagas da temporada seguinte são calculadas pela classificação FINAL das ligas.
  // Um único conjunto de bloqueio impede que um clube receba duas vagas continentais.
  const lib=state.libertadores||{};
- const blocked=new Set([...(lib.directQualified||[]),...(lib.preliminary||[]),...(lib.qualified||[]),lib.champion||null]);
+ const blocked=new Set([...(lib.directQualified||[]),...(lib.preliminary||[]),...(lib.qualified||[]),lib.champion||null,state.sudamericana?.champion||null]);
  const uniqueTake=(table,n)=>{
   const out=[];
   for(const row of rank(table||[])){
@@ -306,24 +306,40 @@ function renderSudamericana(){let s=state?.sudamericana||initSudamericana();let 
  if(s.bracket?.length&&["Oitavas de final","Quartas de final","Semifinais","Final","Encerrada"].includes(s.phase))html+=`<h3>${s.phase}</h3>`+Array.from({length:Math.ceil(s.bracket.length/2)},(_,i)=>`<div class="row"><span>${s.bracket[i*2]||"—"} x ${s.bracket[i*2+1]||"—"}</span><b>Aguardando</b></div>`).join("");
  html+=`<h3>Resultados</h3>`+s.history.slice(0,80).map(m=>`<div class="row"><span><small class="tag">${m.stage}</small><br>${m.h} x ${m.a}</span><b>${m.x}–${m.y}${m.w?` • ${m.w}`:""}</b></div>`).join("");$("sulaView").innerHTML=html;}
 function qualifyLibertadores(){
- let lib=state.libertadores||initLibertadores(),direct=[],pre=[];
- for(let [name,n] of Object.entries(LIB_SLOTS)){
-  let league=name==="🇧🇷 Brasil • Série A"?{table:state.tables.A}:state.southAmerica?.[name.replace(/^🇧🇷 Brasil • Série A$/,'')];
-  if(league)direct.push(...rank(league.table).slice(0,n).map(x=>x.club));
+ const lib=state.libertadores||initLibertadores(),direct=[],pre=[];
+ const tables={"🇧🇷 Brasil • Série A":state.tables?.A};
+ for(const name of Object.keys(LIB_SLOTS))if(name!=="🇧🇷 Brasil • Série A")tables[name]=state.southAmerica?.[name]?.table;
+ // Campeões continentais e da Copa do Brasil têm vaga garantida na fase de grupos.
+ const titleholders=[state.libertadores?.champion,state.sudamericana?.champion,state.copa?.champion].filter(Boolean);
+ const reserved=[...new Set(titleholders)];
+ direct.push(...reserved);
+ for(const [name,n] of Object.entries(LIB_SLOTS)){
+  const table=tables[name];if(!table)continue;
+  for(const row of rank(table)){
+   if(direct.length>=28)break;
+   if(row.club&&!direct.includes(row.club))direct.push(row.club);
+  }
  }
- let cupChampion=state.copa?.champion||null;
- if(cupChampion&&!direct.includes(cupChampion)){
-  if(direct.length>=28)direct.pop();
-  direct.push(cupChampion);
+ // Completa eventual vaga faltante usando as classificações nacionais, sem duplicar clubes.
+ for(const table of Object.values(tables))for(const row of rank(table||[])){
+  if(direct.length>=28)break;
+  if(row.club&&!direct.includes(row.club))direct.push(row.club);
  }
- for(let [name,n] of Object.entries(PRE_SLOTS)){
-  let league=name==="🇧🇷 Brasil • Série A"?{table:state.tables.A}:state.southAmerica?.[name];
-  if(!league)continue;
-  let already=new Set(direct.concat(pre));
-  pre.push(...rank(league.table).map(x=>x.club).filter(c=>!already.has(c)).slice(0,n));
+ const directSet=new Set(direct);
+ for(const [name,n] of Object.entries(PRE_SLOTS)){
+  const table=tables[name];if(!table)continue;
+  for(const row of rank(table)){
+   if(pre.length>=19)break;
+   if(row.club&&!directSet.has(row.club)&&!pre.includes(row.club))pre.push(row.club);
+  }
  }
- lib.directQualified=[...new Set(direct)].slice(0,28);
- lib.preliminary=[...new Set(pre)].slice(0,19);
+ for(const table of Object.values(tables))for(const row of rank(table||[])){
+  if(pre.length>=19)break;
+  if(row.club&&!directSet.has(row.club)&&!pre.includes(row.club))pre.push(row.club);
+ }
+ lib.directQualified=direct.slice(0,28);
+ lib.preliminary=pre.slice(0,19);
+ lib.titleholderPlaces=reserved;
  lib.preHistory=[];lib.preRound=0;lib.groups=[];lib.groupRound=0;lib.bracket=[];lib.history=[];lib.champion=null;
  lib.phase="Pré-Libertadores • 1ª fase";lib.ready=lib.directQualified.length===28&&lib.preliminary.length>=19;lib.year=state.year;
  state.libertadores=lib;
