@@ -199,7 +199,7 @@ function simulateSouthAmericaRound(){
      else p.champion=p.winners[0]||rank(p.table)[0]?.club||null;
     }
    }
-   if(p.round>=p.schedule.length && !p.champion){
+   if(p.round>=p.schedule.length){
     p.champion=p.champion||rank(p.table)[0]?.club||null;
     if(p.champion && !/Quadrangulares|Hexagonal|Playoff/.test(p.label))l.titles.push({name:p.label,club:p.champion});
     if(/Quadrangulares|Hexagonal|Playoff/.test(p.label) && p.champion)l.titles.push({name:p.label,club:p.champion});
