@@ -419,43 +419,46 @@ function renderSudamericana(){let s=state?.sudamericana||initSudamericana();let 
  if(s.bracket?.length&&["Oitavas de final","Quartas de final","Semifinais","Final","Encerrada"].includes(s.phase))html+=`<h3>${s.phase}</h3>`+Array.from({length:Math.ceil(s.bracket.length/2)},(_,i)=>`<div class="row"><span>${s.bracket[i*2]||"—"} x ${s.bracket[i*2+1]||"—"}</span><b>Aguardando</b></div>`).join("");
  html+=`<h3>Resultados</h3>`+s.history.slice(0,80).map(m=>`<div class="row"><span><small class="tag">${m.stage}</small><br>${m.h} x ${m.a}</span><b>${m.x}–${m.y}${m.w?` • ${m.w}`:""}</b></div>`).join("");$("sulaView").innerHTML=html;}
 function qualifyLibertadores(){
- const lib=state.libertadores||initLibertadores(),direct=[],pre=[];
- const tables={"🇧🇷 Brasil • Série A":state.tables?.A};
- for(const name of Object.keys(LIB_SLOTS))if(name!=="🇧🇷 Brasil • Série A")tables[name]=state.southAmerica?.[name]?.table;
- // Campeões continentais e da Copa do Brasil têm vaga garantida na fase de grupos.
- const titleholders=[state.libertadores?.champion,state.sudamericana?.champion,state.copa?.champion].filter(Boolean);
- const reserved=[...new Set(titleholders)];
- direct.push(...reserved);
- for(const [name,n] of Object.entries(LIB_SLOTS)){
-  const table=tables[name];if(!table)continue;
-  for(const row of rank(table)){
-   if(direct.length>=28)break;
-   if(row.club&&!direct.includes(row.club))direct.push(row.club);
+  const lib=state.libertadores||initLibertadores();
+  // Em 2026, respeita a lista fixa do projeto, com clubes de todas as associações.
+  if(Number(state.year)===2026){
+   const fixed=initLibertadores();
+   lib.directQualified=fixed.directQualified.slice();
+   lib.preliminary=fixed.preliminary.slice();
+   lib.titleholderPlaces=[];
+  }else{
+   const direct=[],pre=[],used=new Set();
+   const countryFor=(club)=>Object.keys(SOUTH_AMERICA).find(name=>(SOUTH_AMERICA[name]||[]).includes(club))||"🇧🇷 Brasil • Série A";
+   const tables={"🇧🇷 Brasil • Série A":state.tables?.A};
+   for(const name of Object.keys(SOUTH_AMERICA)){
+    const saved=state.southAmerica?.[name];
+    tables[name]=saved?.table?.length?saved.table:tableOf(SOUTH_AMERICA[name]);
+   }
+   const holders=[state.libertadores?.champion,state.sudamericana?.champion,state.copa?.champion].filter(Boolean);
+   const holderByCountry={};
+   for(const club of holders){const country=countryFor(club);if(!holderByCountry[country])holderByCountry[country]=[];if(!holderByCountry[country].includes(club))holderByCountry[country].push(club);}
+   // Cada país recebe sua própria quota; não há preenchimento genérico com clubes brasileiros.
+   for(const [country,slots] of Object.entries(LIB_SLOTS)){
+    const table=tables[country];
+    const roster=country==="🇧🇷 Brasil • Série A"?(state.leagues?.A||[]):(SOUTH_AMERICA[country]||[]);
+    const ranked=[...(holderByCountry[country]||[]),...rank(table||[]).map(x=>x.club),...roster];
+    let taken=0;
+    for(const club of ranked){if(!club||used.has(club)||taken>=slots)continue;direct.push(club);used.add(club);taken++;}
+   }
+   for(const [country,slots] of Object.entries(PRE_SLOTS)){
+    const table=tables[country];
+    const roster=country==="🇧🇷 Brasil • Série A"?(state.leagues?.A||[]):(SOUTH_AMERICA[country]||[]);
+    const ranked=[...rank(table||[]).map(x=>x.club),...roster];
+    let taken=0;
+    for(const club of ranked){if(!club||used.has(club)||taken>=slots)continue;pre.push(club);used.add(club);taken++;}
+   }
+   lib.directQualified=direct.slice(0,28);
+   lib.preliminary=pre.slice(0,19);
+   lib.titleholderPlaces=holders;
   }
- }
- // Completa eventual vaga faltante usando as classificações nacionais, sem duplicar clubes.
- for(const table of Object.values(tables))for(const row of rank(table||[])){
-  if(direct.length>=28)break;
-  if(row.club&&!direct.includes(row.club))direct.push(row.club);
- }
- const directSet=new Set(direct);
- for(const [name,n] of Object.entries(PRE_SLOTS)){
-  const table=tables[name];if(!table)continue;
-  for(const row of rank(table)){
-   if(pre.length>=19)break;
-   if(row.club&&!directSet.has(row.club)&&!pre.includes(row.club))pre.push(row.club);
-  }
- }
- for(const table of Object.values(tables))for(const row of rank(table||[])){
-  if(pre.length>=19)break;
-  if(row.club&&!directSet.has(row.club)&&!pre.includes(row.club))pre.push(row.club);
- }
- lib.directQualified=direct.slice(0,28);
- lib.preliminary=pre.slice(0,19);
- lib.titleholderPlaces=reserved;
- lib.preHistory=[];lib.preRound=0;lib.groups=[];lib.groupRound=0;lib.bracket=[];lib.history=[];lib.champion=null;
- lib.phase="Pré-Libertadores • 1ª fase";lib.ready=lib.directQualified.length===28&&lib.preliminary.length>=19;lib.year=state.year;
- state.libertadores=lib;
+  lib.preHistory=lib.preHistory||[];lib.groups=[];lib.groupRound=0;lib.bracket=[];lib.history=lib.history||[];lib.champion=null;
+  lib.phase="Pré-Libertadores • 1ª fase";lib.ready=lib.directQualified.length===28&&lib.preliminary.length===19;lib.year=state.year;
+  state.libertadores=lib;
 }
 function buildLibGroups(lib,preWinners){
  let all=[...lib.directQualified,...preWinners].slice(0,32),draw=shuffle(all);
