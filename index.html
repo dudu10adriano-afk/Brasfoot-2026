@@ -64,9 +64,23 @@ const SOUTH_AMERICA2={
 "🇧🇴 Copa Simón Bolívar": ["Empresa Minera Huanuni","Libertad FC Pando","CD Fatic","Atlético Sucre","Chaco FC","Hiska Nacional","Ingenieros Oruro","26 de Febrero","Atlético Independiente","10 de Noviembre","Atlético Junior","CD Mineros","Virginia USC","Deportivo San Martín","Tiquipaya FC","Universitario de Beni","Universitario de Sucre","Tigres FC Cochabamba","Universitario de Tarija","San Juan FC","1º de Mayo","CD Guadalajara","Ciudad Nueva Santa Cruz","Unión Central Tarija"],
 "🇻🇪 Liga FUTVE 2": ["Academia Puerto Cabello B","Atlético Barinas","Atlético El Vigía","Barquisimeto SC","Deportivo Lara","Real Frontera","Yaracuyanos","Ureña SC","Zamora B","Ávila FC","Aragua FC","Bolívar FC","Deportivo Miranda","Dynamo Puerto","Marítimo de La Guaira","Monagas B","Mineros de Guayana"]
 };
-function sa2CleanClubs(name,clubs){const first=Object.values(SOUTH_AMERICA).flat();const norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');const seen=new Set(first.map(norm));return clubs.filter(c=>{const k=norm(c);if(seen.has(k))return false;seen.add(k);return true;});}
+function sa2CleanClubs(name,clubs,firstTeams=null){
+ const first=firstTeams||Object.values(SOUTH_AMERICA).flat();
+ const norm=x=>x.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const seen=new Set(first.map(norm));
+ return clubs.filter(c=>{const k=norm(c);if(seen.has(k))return false;seen.add(k);return true;});
+}
 function initArgentinaPrimeraNacional(clubs){const groups={A:[],B:[]};clubs.forEach((c,i)=>groups[i%2===0?"A":"B"].push(c));const groupData={};for(const [key,teams] of Object.entries(groups))groupData[key]={teams,table:tableOf(teams),schedule:schedule6(teams)};const rounds=Math.max(...Object.values(groupData).map(g=>g.schedule.length));const schedule=Array.from({length:rounds},(_,i)=>Object.values(groupData).flatMap(g=>g.schedule[i]||[]));return {teams:[...clubs],table:tableOf(clubs),schedule,round:0,champion:null,groups:groupData,playoffRound:0,playoffSchedule:[],promoted:[],playoffDone:false};}
-function initSouthAmerica2(){let out={};for(let [name,raw] of Object.entries(SOUTH_AMERICA2)){let clubs=sa2CleanClubs(name,raw);out[name]=name==="🇦🇷 Primera Nacional"?initArgentinaPrimeraNacional(clubs):{teams:[...clubs],table:tableOf(clubs),schedule:schedule6(clubs),round:0,champion:null};}return out}
+function initSouthAmerica2(customTeams={},firstTeams=null){
+ const currentFirst=firstTeams||Object.values(SOUTH_AMERICA).flat();
+ let out={};
+ for(let [name,original] of Object.entries(SOUTH_AMERICA2)){
+  const raw=customTeams?.[name]||original;
+  let clubs=sa2CleanClubs(name,raw,currentFirst);
+  out[name]=name==="🇦🇷 Primera Nacional"?initArgentinaPrimeraNacional(clubs):{teams:[...clubs],table:tableOf(clubs),schedule:schedule6(clubs),round:0,champion:null};
+ }
+ return out;
+}
 function recordSA2Match(l,name,h,a,x,y,stage){for(let [club,gf,ga] of [[h,x,y],[a,y,x]]){let t=l.table.find(z=>z.club===club);if(t){t.j++;t.gp+=gf;t.gc+=ga;t.sg=t.gp-t.gc;if(gf>ga){t.v++;t.p+=3}else if(gf===ga){t.e++;t.p++}else t.d++;}for(const g of Object.values(l.groups||{})){let z=g.table.find(q=>q.club===club);if(z){z.j++;z.gp+=gf;z.gc+=ga;z.sg=z.gp-z.gc;if(gf>ga){z.v++;z.p+=3}else if(gf===ga){z.e++;z.p++}else z.d++;}}}state.results.unshift({k:name,h,a,x,y,stage});return x>y?h:y>x?a:(Math.random()<.5?h:a);}
 function simulateSouthAmerica2Round(){if(!state.southAmerica2)state.southAmerica2=initSouthAmerica2();for(let [name,l] of Object.entries(state.southAmerica2)){if(l.champion)continue;if(name==="🇦🇷 Primera Nacional"&&l.groups){if(l.round<l.schedule.length){const games=l.schedule[l.round]||[];for(let [h,a] of games){let x=goal(),y=goal();if(state.managerType==="SA2"&&state.leagueName===name&&(h===state.club||a===state.club)){let avg=state.players.reduce((s,p)=>s+p.ovr,0)/Math.max(1,state.players.length),mine=Math.max(0,Math.floor(Math.random()*4+(avg-70)/18));if(h===state.club)x=mine;else y=mine;}recordSA2Match(l,name,h,a,x,y,name+" • rodada "+(l.round+1));}l.round++;continue;}if(!l.playoffSchedule.length){const a=rank(l.groups.A.table),b=rank(l.groups.B.table);l.promoted=[a[0]?.club,b[0]?.club].filter(Boolean);l.playoffSchedule=[[[a[2]?.club,a[3]?.club,"A"],[b[2]?.club,b[3]?.club,"B"]],[]];l.playoffSchedule[1]=[[a[1]?.club,null,"A"],[b[1]?.club,null,"B"]];l.playoffRound=0;}if(l.playoffRound===0){const winners={};for(const [third,fourth,g] of l.playoffSchedule[0]){if(!third||!fourth)continue;let x=goal(),y=goal();winners[g]=recordSA2Match(l,name,third,fourth,x,y,"Playoff • Grupo "+g+" • 3º x 4º");}l.playoffSchedule[1]=l.playoffSchedule[1].map(([second,,g])=>[second,winners[g],g]);l.playoffRound=1;continue;}if(l.playoffRound===1){for(const [second,winner,g] of l.playoffSchedule[1]){if(!second||!winner)continue;let x=goal(),y=goal();const promoted=recordSA2Match(l,name,second,winner,x,y,"Final do playoff • Grupo "+g);l.promoted.push(promoted);}l.promoted=[...new Set(l.promoted)];l.playoffDone=true;l.champion=rank(l.table)[0]?.club||null;continue;}}let games=l.schedule[l.round]||[];for(let [h,a] of games){let x=goal(),y=goal();if(state.managerType==="SA2"&&state.leagueName===name&&(h===state.club||a===state.club)){let avg=state.players.reduce((s,p)=>s+p.ovr,0)/Math.max(1,state.players.length),mine=Math.max(0,Math.floor(Math.random()*4+(avg-70)/18));if(h===state.club)x=mine;else y=mine;}recordSA2Match(l,name,h,a,x,y,name+" • rodada "+(l.round+1));}l.round++;if(l.round>=l.schedule.length)l.champion=rank(l.table)[0]?.club||null;}}
 function calculateSAMovement(){let out={};const pairs={"🇦🇷 Liga Argentina":"🇦🇷 Primera Nacional","🇺🇾 Campeonato Uruguaio":"🇺🇾 Segunda División","🇨🇱 Campeonato Chileno":"🇨🇱 Primera B","🇨🇴 Campeonato Colombiano":"🇨🇴 Primera B","🇵🇾 Campeonato Paraguaio":"🇵🇾 División Intermedia","🇪🇨 Campeonato Equatoriano":"🇪🇨 Serie B","🇵🇪 Campeonato Peruano":"🇵🇪 Liga 2","🇧🇴 Campeonato Boliviano":"🇧🇴 Copa Simón Bolívar","🇻🇪 Campeonato Venezuelano":"🇻🇪 Liga FUTVE 2"};
@@ -156,11 +170,12 @@ function saFormatPhases(name,teams){
  return P;
 }
 function syncSouthAmericaSchedule(l){l.schedule=(l.phases||[]).flatMap(p=>p.schedule||[]);}
-function initSouthAmerica(){
+function initSouthAmerica(customTeams={}){
  let out={};
- for(let [name,clubs] of Object.entries(SOUTH_AMERICA)){
+ for(let [name,original] of Object.entries(SOUTH_AMERICA)){
+  const clubs=[...(customTeams?.[name]||original)];
   const phases=saFormatPhases(name,clubs);
-  out[name]={teams:[...clubs],table:tableOf(clubs),schedule:phases.flatMap(p=>p.schedule),round:0,champion:null,phases,phaseIndex:0,titles:[],annualTable:tableOf(clubs)};
+  out[name]={teams:clubs,table:tableOf(clubs),schedule:phases.flatMap(p=>p.schedule),round:0,champion:null,phases,phaseIndex:0,titles:[],annualTable:tableOf(clubs)};
  }
  return out;
 }
@@ -418,47 +433,51 @@ function renderSudamericana(){let s=state?.sudamericana||initSudamericana();let 
  if(s.playoff?.length)html+=`<h3>Playoffs das oitavas • segundos da Sul-Americana x terceiros da Libertadores</h3>`+s.playoff.map(m=>`<div class="row"><span>${m.h} x ${m.a}</span><b>${m.played?`${m.x}–${m.y} • ${m.w}`:"Aguardando"}</b></div>`).join("");
  if(s.bracket?.length&&["Oitavas de final","Quartas de final","Semifinais","Final","Encerrada"].includes(s.phase))html+=`<h3>${s.phase}</h3>`+Array.from({length:Math.ceil(s.bracket.length/2)},(_,i)=>`<div class="row"><span>${s.bracket[i*2]||"—"} x ${s.bracket[i*2+1]||"—"}</span><b>Aguardando</b></div>`).join("");
  html+=`<h3>Resultados</h3>`+s.history.slice(0,80).map(m=>`<div class="row"><span><small class="tag">${m.stage}</small><br>${m.h} x ${m.a}</span><b>${m.x}–${m.y}${m.w?` • ${m.w}`:""}</b></div>`).join("");$("sulaView").innerHTML=html;}
-function qualifyLibertadores(){
-  const lib=state.libertadores||initLibertadores();
-  // Em 2026, respeita a lista fixa do projeto, com clubes de todas as associações.
-  if(Number(state.year)===2026){
-   const fixed=initLibertadores();
-   lib.directQualified=fixed.directQualified.slice();
-   lib.preliminary=fixed.preliminary.slice();
-   lib.titleholderPlaces=[];
-  }else{
-   const direct=[],pre=[],used=new Set();
-   const countryFor=(club)=>Object.keys(SOUTH_AMERICA).find(name=>(SOUTH_AMERICA[name]||[]).includes(club))||"🇧🇷 Brasil • Série A";
-   const tables={"🇧🇷 Brasil • Série A":state.tables?.A};
-   for(const name of Object.keys(SOUTH_AMERICA)){
-    const saved=state.southAmerica?.[name];
-    tables[name]=saved?.table?.length?saved.table:tableOf(SOUTH_AMERICA[name]);
-   }
-   const holders=[state.libertadores?.champion,state.sudamericana?.champion,state.copa?.champion].filter(Boolean);
-   const holderByCountry={};
-   for(const club of holders){const country=countryFor(club);if(!holderByCountry[country])holderByCountry[country]=[];if(!holderByCountry[country].includes(club))holderByCountry[country].push(club);}
-   // Cada país recebe sua própria quota; não há preenchimento genérico com clubes brasileiros.
-   for(const [country,slots] of Object.entries(LIB_SLOTS)){
-    const table=tables[country];
-    const roster=country==="🇧🇷 Brasil • Série A"?(state.leagues?.A||[]):(SOUTH_AMERICA[country]||[]);
-    const ranked=[...(holderByCountry[country]||[]),...rank(table||[]).map(x=>x.club),...roster];
-    let taken=0;
-    for(const club of ranked){if(!club||used.has(club)||taken>=slots)continue;direct.push(club);used.add(club);taken++;}
-   }
-   for(const [country,slots] of Object.entries(PRE_SLOTS)){
-    const table=tables[country];
-    const roster=country==="🇧🇷 Brasil • Série A"?(state.leagues?.A||[]):(SOUTH_AMERICA[country]||[]);
-    const ranked=[...rank(table||[]).map(x=>x.club),...roster];
-    let taken=0;
-    for(const club of ranked){if(!club||used.has(club)||taken>=slots)continue;pre.push(club);used.add(club);taken++;}
-   }
-   lib.directQualified=direct.slice(0,28);
-   lib.preliminary=pre.slice(0,19);
-   lib.titleholderPlaces=holders;
+function qualifyLibertadores(targetYear=state.year){
+ const lib=state.libertadores||initLibertadores();
+ if(Number(targetYear)===2026){
+  const fixed=initLibertadores();
+  lib.directQualified=fixed.directQualified.slice();
+  lib.preliminary=fixed.preliminary.slice();
+ }else{
+  const direct=[],pre=[],used=new Set();
+  const tables={"🇧🇷 Brasil • Série A":state.tables?.A};
+  for(const name of Object.keys(SOUTH_AMERICA)){
+   const saved=state.southAmerica?.[name];
+   tables[name]=saved?.table?.length?saved.table:tableOf(saved?.teams||SOUTH_AMERICA[name]);
   }
-  lib.preHistory=lib.preHistory||[];lib.groups=[];lib.groupRound=0;lib.bracket=[];lib.history=lib.history||[];lib.champion=null;
-  lib.phase="Pré-Libertadores • 1ª fase";lib.ready=lib.directQualified.length===28&&lib.preliminary.length===19;lib.year=state.year;
-  state.libertadores=lib;
+  // Campeões só recebem prioridade quando o clube pertence sem ambiguidade a um país.
+  const holders=[state.libertadores?.champion,state.sudamericana?.champion,state.copa?.champion].filter(Boolean);
+  const countryFor=(club)=>{
+   const matches=[];
+   if(Object.values(state.leagues||{}).some(list=>Array.isArray(list)&&list.includes(club)))matches.push("🇧🇷 Brasil • Série A");
+   for(const name of Object.keys(SOUTH_AMERICA)){
+    const roster=state.southAmerica?.[name]?.teams||SOUTH_AMERICA[name]||[];
+    if(roster.includes(club))matches.push(name);
+   }
+   return matches.length===1?matches[0]:null;
+  };
+  const holderByCountry={};
+  for(const club of holders){const country=countryFor(club);if(country){holderByCountry[country]??=[];if(!holderByCountry[country].includes(club))holderByCountry[country].push(club);}}
+  for(const [country,slots] of Object.entries(LIB_SLOTS)){
+   const roster=country==="🇧🇷 Brasil • Série A"?(state.leagues?.A||[]):(state.southAmerica?.[country]?.teams||SOUTH_AMERICA[country]||[]);
+   const ranked=[...(holderByCountry[country]||[]),...rank(tables[country]||[]).map(x=>x.club),...roster];
+   let count=0;
+   for(const club of ranked){if(!club||used.has(club)||count>=slots)continue;direct.push(club);used.add(club);count++;}
+  }
+  for(const [country,slots] of Object.entries(PRE_SLOTS)){
+   const roster=country==="🇧🇷 Brasil • Série A"?(state.leagues?.A||[]):(state.southAmerica?.[country]?.teams||SOUTH_AMERICA[country]||[]);
+   const ranked=[...rank(tables[country]||[]).map(x=>x.club),...roster];
+   let count=0;
+   for(const club of ranked){if(!club||used.has(club)||count>=slots)continue;pre.push(club);used.add(club);count++;}
+  }
+  lib.directQualified=direct.slice(0,28);
+  lib.preliminary=pre.slice(0,19);
+ }
+ lib.qualified=[];lib.preHistory=[];lib.groups=[];lib.groupRound=0;lib.bracket=[];lib.history=[];lib.champion=null;
+ lib.preRound=0;lib.phase="Pré-Libertadores • 1ª fase";lib.ready=lib.directQualified.length===28&&lib.preliminary.length===19;
+ lib.preStarted=true;lib.year=Number(targetYear);lib.preseasonFixed2026=Number(targetYear)===2026;
+ state.libertadores=lib;
 }
 function buildLibGroups(lib,preWinners){
  let all=[...lib.directQualified,...preWinners].slice(0,32),draw=shuffle(all);
@@ -649,7 +668,7 @@ function dRound(){
   return;
  }
  const phase=state.dPhase;
- if(phase==="playoffs"||phase==="segunda fase"||phase==="terceira fase"||phase==="quarta fase"||phase==="quartas"||phase==="semifinais"||phase==="final"){
+ if(phase==="segunda fase"||phase==="terceira fase"||phase==="quarta fase"||phase==="quartas"||phase==="semifinais"||phase==="final"){
   const clubs=[...state.dBracket],winners=[],losers=[];
   for(let i=0;i<clubs.length;i+=2){
    const h=clubs[i],a=clubs[i+1];if(!a)continue;
@@ -694,10 +713,39 @@ function simulate(){
  }
 }
 function cStatus(){return state.cPhase==="liga"?`Série C: primeira fase ${state.cRound}/19`:state.cPhase==="quadrangular"?`Série C: quadrangular ${state.cRound}/6`:"Série C: final disputada"}function dStatus(){return state.dPhase==="grupos"?`Série D: grupos ${state.dRound}/10`:`Série D: ${state.dPhase}`}
-function finish(){state.finished=true;qualifyLibertadores();state.europeMovement=calculateEuropeMovement();state.southAmericaMovement=calculateSAMovement();let a=rank(state.tables.A),b=rank(state.tables.B),c=rank(state.tables.C),d=rank(state.tables.D);let upC=state.cGroups?state.cGroups.flatMap(g=>rank(g.table).slice(0,2).map(x=>x.club)):c.slice(0,4).map(x=>x.club);let upD=[...(state.dPromoted||[])].slice(0,4);let movement={upB:b.slice(0,4).map(x=>x.club),downA:a.slice(-4).map(x=>x.club),upC,downB:b.slice(-4).map(x=>x.club),upD,downC:c.slice(-4).map(x=>x.club)};state.seasons.unshift({year:state.year,champion:a[0].club,movement,europeMovement:state.europeMovement,cChampion:state.cFinal?.winner||"—",dChampion:state.dChampion||"—"});state.movement=movement;save();render();$("msg").textContent=`Fim de ${state.year}! Campeão da Série A: ${a[0].club}.`}
-function nextSeason(){if(!state?.finished)return;let nextSula=qualifySudamericanaNextSeason();let m=state.movement,L=state.leagues;function move(from,to,up,down){L[from]=L[from].filter(x=>!up.includes(x)).concat(down);L[to]=L[to].filter(x=>!down.includes(x)).concat(up)}move("B","A",m.upB,m.downA);move("C","B",m.upC,m.downB);move("D","C",m.upD,m.downC);applyEuropeMovement(state.europeMovement);state.europeMovement=null;applySAMovement(state.southAmericaMovement);state.southAmericaMovement=null;if(state.managerType==="BR")state.division=["A","B","C","D"].find(k=>L[k].includes(state.club))||state.division;state.year++;state.round=0;state.finished=false;state.calendarPhase="estaduais";state.movement=null;state.tables={A:tableOf(L.A),B:tableOf(L.B),C:tableOf(L.C),D:tableOf(L.D)};state.results=[];state.stateCups=initStateCups();state.copa=initCopa();resetEuropeSeason();state.southAmerica=initSouthAmerica();state.saFormatVersion=2;state.southAmerica2=initSouthAmerica2();state.sudamericana=initSudamericana(nextSula);state.schedules={A:schedule6(L.A),B:schedule6(L.B),C:rr(L.C)};state.groups=makeGroups(L.D);state.dPhase="grupos";state.dRound=0;state.dBracket=[];state.dChampion=null;state.dPromoted=[];state.dPlayoff=[];state.dPlayoffSemis=[];state.dPlayoffWinners=[];state.cPhase="liga";state.cRound=0;state.cGroups=null;state.cFinal=null;state.budget+=5;state.players.forEach(p=>{p.age++;if(p.age<30&&Math.random()<.35)p.ovr=Math.min(90,p.ovr+1);if(p.age>32&&Math.random()<.35)p.ovr=Math.max(45,p.ovr-1)});if(Math.random()<.35)state.players.splice(Math.floor(Math.random()*state.players.length),1);state.players.push({name:"Promessa da base "+state.year,pos:pos[Math.floor(Math.random()*pos.length)],ovr:58+Math.floor(Math.random()*12),age:17});save();render();$("msg").textContent=`Temporada ${state.year} iniciada. ${state.club} está em ${["EURO","EURO2","SA","SA2"].includes(state.managerType)?state.leagueName:"Série "+state.division}.`}
+function finish(){state.finished=true;state.europeMovement=calculateEuropeMovement();state.southAmericaMovement=calculateSAMovement();let a=rank(state.tables.A),b=rank(state.tables.B),c=rank(state.tables.C),d=rank(state.tables.D);let upC=state.cGroups?state.cGroups.flatMap(g=>rank(g.table).slice(0,2).map(x=>x.club)):c.slice(0,4).map(x=>x.club);let upD=[...(state.dPromoted||[])].slice(0,4);let movement={upB:b.slice(0,4).map(x=>x.club),downA:a.slice(-4).map(x=>x.club),upC,downB:b.slice(-4).map(x=>x.club),upD,downC:c.slice(-4).map(x=>x.club)};state.seasons.unshift({year:state.year,champion:a[0].club,movement,europeMovement:state.europeMovement,cChampion:state.cFinal?.winner||"—",dChampion:state.dChampion||"—"});state.movement=movement;save();render();$("msg").textContent=`Fim de ${state.year}! Campeão da Série A: ${a[0].club}.`}
+function nextSeason(){
+ if(!state?.finished)return;
+ const nextYear=Number(state.year)+1;
+ const nextSula=qualifySudamericanaNextSeason();
+ const m=state.movement,L=state.leagues;
+ function move(from,to,up,down){L[from]=L[from].filter(x=>!up.includes(x)).concat(down);L[to]=L[to].filter(x=>!down.includes(x)).concat(up);}
+ move("B","A",m.upB,m.downA);move("C","B",m.upC,m.downB);move("D","C",m.upD,m.downC);
+ applyEuropeMovement(state.europeMovement);state.europeMovement=null;
+ // Usa as classificações finais da temporada encerrada para montar as vagas do próximo ano.
+ qualifyLibertadores(nextYear);
+ applySAMovement(state.southAmericaMovement);state.southAmericaMovement=null;
+ const saTeams=Object.fromEntries(Object.entries(state.southAmerica||{}).map(([k,v])=>[k,[...(v.teams||[])] ]));
+ const sa2Teams=Object.fromEntries(Object.entries(state.southAmerica2||{}).map(([k,v])=>[k,[...(v.teams||[])] ]));
+ const allFirst=Object.values(saTeams).flat();
+ if(state.managerType==="BR")state.division=["A","B","C","D"].find(k=>L[k].includes(state.club))||state.division;
+ state.year=nextYear;state.round=0;state.finished=false;state.calendarPhase="estaduais";state.movement=null;
+ state.tables={A:tableOf(L.A),B:tableOf(L.B),C:tableOf(L.C),D:tableOf(L.D)};
+ state.results=[];state.stateCups=initStateCups();state.copa=initCopa();resetEuropeSeason();
+ state.southAmerica=initSouthAmerica(saTeams);state.saFormatVersion=2;
+ state.southAmerica2=initSouthAmerica2(sa2Teams,allFirst);
+ state.sudamericana=initSudamericana(nextSula);
+ state.schedules={A:schedule6(L.A),B:schedule6(L.B),C:rr(L.C)};
+ state.groups=makeGroups(L.D);state.dPhase="grupos";state.dRound=0;state.dBracket=[];state.dChampion=null;state.dPromoted=[];state.dPlayoff=[];state.dPlayoffSemis=[];state.dPlayoffWinners=[];
+ state.cPhase="liga";state.cRound=0;state.cGroups=null;state.cFinal=null;
+ state.budget+=5;
+ state.players.forEach(p=>{p.age++;if(p.age<30&&Math.random()<.35)p.ovr=Math.min(90,p.ovr+1);if(p.age>32&&Math.random()<.35)p.ovr=Math.max(45,p.ovr-1);});
+ if(Math.random()<.35&&state.players.length>18)state.players.splice(Math.floor(Math.random()*state.players.length),1);
+ state.players.push({name:"Promessa da base "+state.year,pos:pos[Math.floor(Math.random()*pos.length)],ovr:58+Math.floor(Math.random()*12),age:17,nat:"BR",nationality:"🇧🇷 Brasil"});
+ save();render();$("msg").textContent=`Temporada ${state.year} iniciada. ${state.club} está em ${["EURO","EURO2","SA","SA2"].includes(state.managerType)?state.leagueName:"Série "+state.division}.`;
+}
 function save(){
- const key="brasfoot_2026_career_v5";
+ const key="brasfoot_2026_career_v6";
  const write=()=>localStorage.setItem(key,JSON.stringify(state));
  try{write();return true;}catch(error){
   const quota=error&&(error.name==="QuotaExceededError"||error.code===22||error.code===1014||/quota|storage/i.test(error.message||""));
@@ -715,7 +763,7 @@ function save(){
   }
  }
 }
-function load(){try{let fresh=localStorage.getItem("brasfoot_2026_career_v5")||localStorage.getItem("brasfoot_2026_career_v4"),oldData=localStorage.getItem("brasfoot_2026_career_v3")||localStorage.getItem("brasfoot_2026_career_v2");state=JSON.parse(fresh||oldData);if(state){const normalizeSavedClubNames=(value)=>{if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=normalizeSavedClubNames(value[i]);return value;}if(value&&typeof value==="object"){for(const key of Object.keys(value))value[key]=normalizeSavedClubNames(value[key]);return value;}return value==="Brasil de Pelotas-RS"?"Brasil de Pelotas":value;};state=normalizeSavedClubNames(state);let migrated=!fresh;state.stateCups=state.stateCups||initStateCups();state.copa=state.copa||initCopa();state.europe={...initEurope(),...(state.europe||{})};state.europe2={...initEurope2(),...(state.europe2||{})};state.southAmerica=state.southAmerica||initSouthAmerica();if(state.saFormatVersion!==2||Object.values(state.southAmerica).some(l=>!l?.phases)){state.southAmerica=initSouthAmerica();state.saFormatVersion=2;state.saFormatMigrationNotice='Os formatos da primeira divisão sul-americana foram atualizados. As tabelas dessas ligas começaram novamente; o restante da carreira e o histórico de resultados foram preservados.';migrated=true;}state.southAmerica2=state.southAmerica2||initSouthAmerica2();state.libertadores=state.libertadores||initLibertadores();state.sudamericana=state.sudamericana||initSudamericana();if(state.sudamericana.sulaFormatVersion!==5){state.sudamericana=state.year===2026?initSudamericana():initSudamericana(qualifySudamericanaNextSeason());}if(state.year===2026&&!state.libertadores.preseasonFixed2026){state.libertadores=initLibertadores();}state.libertadores.directQualified=state.libertadores.directQualified||[];state.libertadores.preliminary=state.libertadores.preliminary||[];state.libertadores.preHistory=state.libertadores.preHistory||[];state.libertadores.preRound=state.libertadores.preRound||0;let expandedStates=false;for(let [uf,clubs] of Object.entries(estaduais)){let cup=state.stateCups[uf];if(!cup){state.stateCups[uf]=initStateCups()[uf];expandedStates=true;continue;}let merged=[...new Set([...(cup.teams||[]),...clubs])];if((uf==="São Paulo"||uf==="Rio Grande do Sul")&&merged.join("|")!==clubs.join("|")){merged=[...clubs];cup.teams=merged;cup.table=tableOf(merged);cup.schedule=stateCupSchedule(uf,merged);cup.round=0;cup.phase="liga";cup.quarters=[];cup.quarterResults=null;cup.semis=[];cup.semiResults=null;cup.final=null;cup.finalLeg1=null;cup.finalResult=null;cup.champion=null;cup.done=false;cup.format=uf==="São Paulo"?"Paulistão • 8 rodadas classificatórias, quartas e semifinais em jogo único; final ida e volta":"Gauchão • 2 grupos de 6, 6 rodadas cruzadas, quartas, semifinais e final ida e volta; Taça Farroupilha e quadrangular de rebaixamento";expandedStates=true;}else if(merged.length!==(cup.teams||[]).length){cup.teams=merged;cup.table=tableOf(merged);cup.schedule=stateCupSchedule(uf,merged);cup.round=0;cup.phase="liga";cup.semis=[];cup.semiResults=null;cup.final=null;cup.finalResult=null;cup.champion=null;cup.done=false;cup.format=uf==="São Paulo"?"Paulistão • 8 rodadas classificatórias, quartas e semifinais em jogo único; final ida e volta":"Fase classificatória + semifinal e final • elenco ampliado";expandedStates=true;}}if(expandedStates){state.stateCupExpansionNotice="Estaduais ampliados! As fases estaduais foram reiniciadas para incluir os novos clubes; o Brasileirão e o restante da carreira foram preservados.";}for(let [uf,cup] of Object.entries(state.stateCups)){cup.quarters=cup.quarters||[];cup.quarterResults=cup.quarterResults||null;cup.finalLeg1=cup.finalLeg1||null;cup.semis=cup.semis||[];cup.semiResults=cup.semiResults||null;cup.final=cup.final||null;cup.champion=cup.champion||null;cup.done=!!cup.done;cup.round=Number(cup.round||0);cup.schedule=uf==="São Paulo"?stateCupSchedule(uf,cup.teams||estaduais[uf]||[]):(cup.schedule||rr(cup.teams||estaduais[uf]||[]));cup.table=cup.table||tableOf(cup.teams||estaduais[uf]||[]);if(uf==="São Paulo")cup.format="Paulistão • 8 rodadas classificatórias, quartas e semifinais em jogo único; final ida e volta";if(uf==="Rio Grande do Sul")cup.format="Gauchão • Grupo A e Grupo B com 6 clubes cada; 6 rodadas cruzadas, quartas, semifinais e final ida e volta; Taça Farroupilha e quadrangular de rebaixamento";if(uf==="Rio Grande do Sul")cup.schedule=stateCupSchedule(uf,cup.teams||estaduais[uf]||[]);if(cup.done&&(!cup.semiResults||!cup.final)){let top=rank(cup.table).slice(0,4).map(x=>x.club);cup.semis=[[top[0],top[3]],[top[1],top[2]]];cup.semiResults=null;cup.final=null;cup.champion=null;cup.done=false;cup.phase="semifinais";migrated=true;}else if(!cup.phase){cup.phase=cup.round>=cup.schedule.length?"semifinais":"liga";}if(cup.phase==="semifinais"&&!cup.semis.length){let top=rank(cup.table).slice(0,4).map(x=>x.club);cup.semis=[[top[0],top[3]],[top[1],top[2]]];}if(cup.phase==="encerrado"&&!cup.final){let top=rank(cup.table).slice(0,4).map(x=>x.club);cup.semis=[[top[0],top[3]],[top[1],top[2]]];cup.semiResults=null;cup.final=null;cup.champion=null;cup.done=false;cup.phase="semifinais";migrated=true;}}let pending=Object.values(state.stateCups).some(c=>!c.done);if(pending)state.calendarPhase="estaduais";state.calendarPhase=state.calendarPhase||"brasileirao";state.dPromoted=state.dPromoted||[];state.dPlayoff=state.dPlayoff||[];state.dPlayoffSemis=state.dPlayoffSemis||[];state.dPlayoffWinners=state.dPlayoffWinners||[];state.schedules=state.schedules||{A:schedule6(state.leagues.A),B:schedule6(state.leagues.B),C:rr(state.leagues.C)};if(!state.schedules.A||state.schedules.A.length!==38)state.schedules.A=schedule6(state.leagues.A);if(!state.schedules.B||state.schedules.B.length!==38)state.schedules.B=schedule6(state.leagues.B);if(!state.schedules.C||state.schedules.C.length!==19)state.schedules.C=rr(state.leagues.C);state.cPhase=state.cPhase||"liga";state.cRound=state.cRound||0;state.cGroups=state.cGroups||null;state.cFinal=state.cFinal||null;state.dPhase=state.dPhase||"grupos";state.dRound=state.dRound||0;state.groups=state.groups||makeGroups(state.leagues.D);state.dBracket=state.dBracket||[];state.dChampion=state.dChampion||null;state.seasons=state.seasons||[];state.clubChanges=state.clubChanges||[];if(migrated){save();window.__saveMigrated=true;}}}catch(e){state=null}}
+function load(){try{let fresh=localStorage.getItem("brasfoot_2026_career_v6")||localStorage.getItem("brasfoot_2026_career_v5")||localStorage.getItem("brasfoot_2026_career_v4"),oldData=localStorage.getItem("brasfoot_2026_career_v3")||localStorage.getItem("brasfoot_2026_career_v2");state=JSON.parse(fresh||oldData);if(state){const normalizeSavedClubNames=(value)=>{if(Array.isArray(value)){for(let i=0;i<value.length;i++)value[i]=normalizeSavedClubNames(value[i]);return value;}if(value&&typeof value==="object"){for(const key of Object.keys(value))value[key]=normalizeSavedClubNames(value[key]);return value;}return value==="Brasil de Pelotas-RS"?"Brasil de Pelotas":value;};state=normalizeSavedClubNames(state);let migrated=!fresh;state.stateCups=state.stateCups||initStateCups();state.copa=state.copa||initCopa();state.europe={...initEurope(),...(state.europe||{})};state.europe2={...initEurope2(),...(state.europe2||{})};state.southAmerica=state.southAmerica||initSouthAmerica();if(state.saFormatVersion!==2||Object.values(state.southAmerica).some(l=>!l?.phases)){state.southAmerica=initSouthAmerica();state.saFormatVersion=2;state.saFormatMigrationNotice='Os formatos da primeira divisão sul-americana foram atualizados. As tabelas dessas ligas começaram novamente; o restante da carreira e o histórico de resultados foram preservados.';migrated=true;}state.southAmerica2=state.southAmerica2||initSouthAmerica2();state.libertadores=state.libertadores||initLibertadores();state.sudamericana=state.sudamericana||initSudamericana();if(state.sudamericana.sulaFormatVersion!==5){state.sudamericana=state.year===2026?initSudamericana():initSudamericana(qualifySudamericanaNextSeason());}if(state.year===2026&&!state.libertadores.preseasonFixed2026){state.libertadores=initLibertadores();}state.libertadores.directQualified=state.libertadores.directQualified||[];state.libertadores.preliminary=state.libertadores.preliminary||[];state.libertadores.preHistory=state.libertadores.preHistory||[];state.libertadores.preRound=state.libertadores.preRound||0;let expandedStates=false;for(let [uf,clubs] of Object.entries(estaduais)){let cup=state.stateCups[uf];if(!cup){state.stateCups[uf]=initStateCups()[uf];expandedStates=true;continue;}let merged=[...new Set([...(cup.teams||[]),...clubs])];if((uf==="São Paulo"||uf==="Rio Grande do Sul")&&merged.join("|")!==clubs.join("|")){merged=[...clubs];cup.teams=merged;cup.table=tableOf(merged);cup.schedule=stateCupSchedule(uf,merged);cup.round=0;cup.phase="liga";cup.quarters=[];cup.quarterResults=null;cup.semis=[];cup.semiResults=null;cup.final=null;cup.finalLeg1=null;cup.finalResult=null;cup.champion=null;cup.done=false;cup.format=uf==="São Paulo"?"Paulistão • 8 rodadas classificatórias, quartas e semifinais em jogo único; final ida e volta":"Gauchão • 2 grupos de 6, 6 rodadas cruzadas, quartas, semifinais e final ida e volta; Taça Farroupilha e quadrangular de rebaixamento";expandedStates=true;}else if(merged.length!==(cup.teams||[]).length){cup.teams=merged;cup.table=tableOf(merged);cup.schedule=stateCupSchedule(uf,merged);cup.round=0;cup.phase="liga";cup.semis=[];cup.semiResults=null;cup.final=null;cup.finalResult=null;cup.champion=null;cup.done=false;cup.format=uf==="São Paulo"?"Paulistão • 8 rodadas classificatórias, quartas e semifinais em jogo único; final ida e volta":"Fase classificatória + semifinal e final • elenco ampliado";expandedStates=true;}}if(expandedStates){state.stateCupExpansionNotice="Estaduais ampliados! As fases estaduais foram reiniciadas para incluir os novos clubes; o Brasileirão e o restante da carreira foram preservados.";}for(let [uf,cup] of Object.entries(state.stateCups)){cup.quarters=cup.quarters||[];cup.quarterResults=cup.quarterResults||null;cup.finalLeg1=cup.finalLeg1||null;cup.semis=cup.semis||[];cup.semiResults=cup.semiResults||null;cup.final=cup.final||null;cup.champion=cup.champion||null;cup.done=!!cup.done;cup.round=Number(cup.round||0);cup.schedule=uf==="São Paulo"?stateCupSchedule(uf,cup.teams||estaduais[uf]||[]):(cup.schedule||rr(cup.teams||estaduais[uf]||[]));cup.table=cup.table||tableOf(cup.teams||estaduais[uf]||[]);if(uf==="São Paulo")cup.format="Paulistão • 8 rodadas classificatórias, quartas e semifinais em jogo único; final ida e volta";if(uf==="Rio Grande do Sul")cup.format="Gauchão • Grupo A e Grupo B com 6 clubes cada; 6 rodadas cruzadas, quartas, semifinais e final ida e volta; Taça Farroupilha e quadrangular de rebaixamento";if(uf==="Rio Grande do Sul")cup.schedule=stateCupSchedule(uf,cup.teams||estaduais[uf]||[]);if(cup.done&&(!cup.semiResults||!cup.final)){let top=rank(cup.table).slice(0,4).map(x=>x.club);cup.semis=[[top[0],top[3]],[top[1],top[2]]];cup.semiResults=null;cup.final=null;cup.champion=null;cup.done=false;cup.phase="semifinais";migrated=true;}else if(!cup.phase){cup.phase=cup.round>=cup.schedule.length?"semifinais":"liga";}if(cup.phase==="semifinais"&&!cup.semis.length){let top=rank(cup.table).slice(0,4).map(x=>x.club);cup.semis=[[top[0],top[3]],[top[1],top[2]]];}if(cup.phase==="encerrado"&&!cup.final){let top=rank(cup.table).slice(0,4).map(x=>x.club);cup.semis=[[top[0],top[3]],[top[1],top[2]]];cup.semiResults=null;cup.final=null;cup.champion=null;cup.done=false;cup.phase="semifinais";migrated=true;}}let pending=Object.values(state.stateCups).some(c=>!c.done);if(pending)state.calendarPhase="estaduais";state.calendarPhase=state.calendarPhase||"brasileirao";state.dPromoted=state.dPromoted||[];state.dPlayoff=state.dPlayoff||[];state.dPlayoffSemis=state.dPlayoffSemis||[];state.dPlayoffWinners=state.dPlayoffWinners||[];state.schedules=state.schedules||{A:schedule6(state.leagues.A),B:schedule6(state.leagues.B),C:rr(state.leagues.C)};if(!state.schedules.A||state.schedules.A.length!==38)state.schedules.A=schedule6(state.leagues.A);if(!state.schedules.B||state.schedules.B.length!==38)state.schedules.B=schedule6(state.leagues.B);if(!state.schedules.C||state.schedules.C.length!==19)state.schedules.C=rr(state.leagues.C);state.cPhase=state.cPhase||"liga";state.cRound=state.cRound||0;state.cGroups=state.cGroups||null;state.cFinal=state.cFinal||null;state.dPhase=state.dPhase||"grupos";state.dRound=state.dRound||0;if(state.dPhase==="playoffs"){state.dBracket=[...(state.dPlayoffSemis||state.dPromoted||[])];state.dPhase="semifinais";state.dRound=0;}state.groups=state.groups||makeGroups(state.leagues.D);state.dBracket=state.dBracket||[];state.dChampion=state.dChampion||null;state.seasons=state.seasons||[];state.clubChanges=state.clubChanges||[];if(migrated){save();window.__saveMigrated=true;}}}catch(e){state=null}}
 
 function auditSchedule(schedule,clubs){const issues=[];if(!Array.isArray(schedule))return ["Calendário não é uma lista de rodadas."];const seen=new Set();for(let r=0;r<schedule.length;r++){const games=schedule[r]||[],used=new Set();for(const pair of games){if(!Array.isArray(pair)||pair.length!==2||!pair[0]||!pair[1]){issues.push(`Jogo inválido na rodada ${r+1}.`);continue;}const [h,a]=pair;if(h===a)issues.push(`Clube enfrenta a si mesmo na rodada ${r+1}.`);if(used.has(h)||used.has(a))issues.push(`Clube aparece duas vezes na rodada ${r+1}.`);used.add(h);used.add(a);if(clubs&&!clubs.includes(h)||clubs&&!clubs.includes(a))issues.push(`Clube fora da divisão na rodada ${r+1}.`);const key=[h,a].sort().join("|");if(seen.has(key)&&schedule.length===clubs.length-1)issues.push(`Confronto repetido: ${h} x ${a}.`);seen.add(key);}}return issues;}
 function runGameDiagnostics(){const issues=[];if(state){for(const k of ["A","B"]){const sched=state.schedules?.[k];const expected=state.leagues?.[k]?.length===20?38:null;if(!sched)issues.push(`Série ${k}: calendário ausente.`);else if(expected&&sched.length!==expected)issues.push(`Série ${k}: esperado ${expected} rodadas, encontrado ${sched.length}.`);issues.push(...auditSchedule(sched,state.leagues?.[k]||[]).slice(0,5).map(x=>`Série ${k}: ${x}`));}for(const [name,l] of Object.entries(state.europe2||{})){if(l.round>l.schedule.length)issues.push(`${name}: rodada atual ultrapassou o calendário.`);}for(const [name,l] of Object.entries(state.stateCups||{})){if(l.round>l.schedule.length)issues.push(`${name}: rodada estadual ultrapassou o calendário.`);}}return [...new Set(issues)];}
