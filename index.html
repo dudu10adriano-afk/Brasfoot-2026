@@ -744,8 +744,50 @@ function rosterMixFor(club){
  return [["DOM",70],["FOREIGN",30]];
 }
 function rosterCountriesForGroup(group,domestic){if(group==="DOM")return [domestic];if(group==="BR")return ["BR"];if(group==="FOREIGN")return [...new Set([...ROSTER_GROUPS.EUROPE,...ROSTER_GROUPS.SOUTH_AMERICA,...ROSTER_GROUPS.AFRICA,...ROSTER_GROUPS.ASIA,"US","CA","MX","CR","HN","JM","NZ"])].filter(x=>x!==domestic);let arr=ROSTER_GROUPS[group]||[];return arr.filter(x=>x!==domestic);}
-function rosterBuildNationalityList(club,count,rnd){const info=rosterLeagueOf(club),mix=rosterMixFor(club),items=[];let fractions=[];for(const [group,pct] of mix){let exact=count*pct/100,n=Math.floor(exact);fractions.push({group,n,frac:exact-n});}let remain=count-fractions.reduce((a,x)=>a+x.n,0);fractions.sort((a,b)=>b.frac-a.frac);for(let i=0;i<remain;i++)fractions[i%fractions.length].n++;for(const x of fractions){const pool=rosterCountriesForGroup(x.group,info.country);for(let i=0;i<x.n;i++)items.push(pool[Math.floor(rnd()*pool.length)]||info.country);}for(let i=items.length-1;i>0;i--){let j=Math.floor(rnd()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
-function generateUniqueClubRoster(club,baseReputation=null){const info=rosterLeagueOf(club),rep=Number(baseReputation)||state?.clubReputation?.[club]?.score||initClubReputation()[club]?.score||48;const seed=parseInt(rosterHash(club),36)||1;const rnd=rosterRand(seed);const tag=rosterHash(club).slice(-5);const count=info.region==="BR"&&info.division==="D"?22:25;const nationalities=rosterBuildNationalityList(club,count,rnd);const firstPool=[...ROSTER_FIRST_NAMES,"Akira","Daichi","Haruto","Min-jae","Ji-ho","Youssef","Amadou","Sadio","Moussa","Ibrahima","Arben","Erlis","Blerim","Luka","Nikola","Andrej","Erik","Magnus","Aarav","Ravi","Mehdi","Soroush"];const lastPool=[...ROSTER_SURNAMES,"Tanaka","Sato","Suzuki","Kim","Park","Lee","Diallo","Ndiaye","Sow","Traoré","Mensah","Okafor","El Amrani","Benali","Hoxha","Krasniqi","Dimitrov","Petrović","Jónsson","Kowalski","Novak"];return ROSTER_POSITIONS.slice(0,count).map((position,i)=>{const first=firstPool[Math.floor(rnd()*firstPool.length)];const last=lastPool[Math.floor(rnd()*lastPool.length)];const age=17+Math.floor(rnd()*20);const variation=Math.round((rnd()+rnd()+rnd()-1.5)*10);const ovr=Math.max(35,Math.min(94,Math.round(rep+variation+(age<21?-2:age>33?-3:0))));const nat=nationalities[i]||info.country;return{name:`${first} ${last} · ${tag}-${String(i+1).padStart(2,"0")}`,pos:position,age,nat,nationality:ROSTER_NATIONALITIES[nat]||"🌍 Internacional",ovr,traits:["Vel/Fin","Pas/Vis","Des/Cab","Cru/Vel","Arm/Pas","Col/Ref","Mar/Res"][Math.floor(rnd()*7)],potential:Math.max(ovr,Math.min(99,ovr+(age<22?Math.floor(rnd()*15):age<25?Math.floor(rnd()*8):0))),star:ovr>=88?"gold":""};});}
+function rosterBuildNationalityList(club,count,rnd){
+ const info=rosterLeagueOf(club),mix=rosterMixFor(club),items=[];let fractions=[];
+ for(const [group,pct] of mix){const exact=count*pct/100,n=Math.floor(exact);fractions.push({group,n,frac:exact-n,pct});}
+ let remain=count-fractions.reduce((a,x)=>a+x.n,0);fractions.sort((a,b)=>b.frac-a.frac);
+ for(let i=0;i<remain;i++)fractions[i%fractions.length].n++;
+ // Garante pelo menos um representante de cada região com percentual positivo, quando houver vagas.
+ const active=fractions.filter(x=>x.pct>0);
+ for(const x of active){if(x.n===0){const donor=fractions.filter(y=>y.n>1).sort((a,b)=>b.n-a.n)[0];if(donor){donor.n--;x.n++;}}}
+ for(const x of fractions){const pool=rosterCountriesForGroup(x.group,info.country);for(let i=0;i<x.n;i++)items.push(pool[Math.floor(rnd()*pool.length)]||info.country);}
+ for(let i=items.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+ return items;
+}
+const ROSTER_NAME_POOLS={
+ BR:[['João','Lucas','Gabriel','Pedro','Matheus','Rafael','Vinícius','Caio'],['Silva','Santos','Oliveira','Costa','Souza','Almeida','Pereira','Ribeiro']],
+ AR:[['Mateo','Joaquín','Thiago','Lautaro','Franco','Santiago','Nicolás','Tomás'],['González','Fernández','Pérez','Romero','Álvarez','Acosta','Benítez','Sosa']],
+ UY:[['Facundo','Agustín','Martín','Diego','Nicolás','Bruno'],['Rodríguez','Pereira','Silva','Suárez','Olivera','Cabrera']],
+ CL:[['Benjamín','Vicente','Maximiliano','Martín','Lucas','Joaquín'],['Rojas','Muñoz','Díaz','Soto','Contreras','Vargas']],
+ CO:[['Juan','Santiago','Andrés','Luis','Jhon','Mateo'],['Rodríguez','Gómez','Martínez','López','Castro','Mosquera']],
+ PY:[['Diego','Óscar','Julio','Matías','Ángel','Héctor'],['Gómez','González','Benítez','Rojas','Duarte','Villalba']],
+ ES:[['Álvaro','Sergio','Pablo','Hugo','Iker','Adrián','Marcos','Dani'],['García','Martín','Sánchez','López','Pérez','Ruiz','Torres','Navarro']],
+ DE:[['Lukas','Felix','Leon','Jonas','Finn','Niklas'],['Müller','Schmidt','Weber','Fischer','Wagner','Becker']],
+ FR:[['Hugo','Lucas','Enzo','Mathis','Antoine','Théo'],['Martin','Bernard','Dubois','Moreau','Laurent','Simon']],
+ IT:[['Lorenzo','Matteo','Alessandro','Riccardo','Federico','Andrea'],['Rossi','Russo','Ferrari','Esposito','Romano','Gallo']],
+ PL:[['Jakub','Kacper','Mateusz','Piotr','Mikolaj'],['Nowak','Kowalski','Wiśniewski','Wójcik','Kamiński']],
+ AL:[['Arben','Erlis','Blerim','Altin'],['Hoxha','Krasniqi','Berisha','Shehu']],
+ JP:[['Haruto','Daichi','Kaito','Ren','Sota'],['Tanaka','Sato','Suzuki','Watanabe','Ito']],
+ KR:[['Min-jae','Ji-ho','Seo-jun','Do-yun'],['Kim','Lee','Park','Choi']],
+ SN:[['Sadio','Amadou','Moussa','Ibrahima','Cheikh'],['Ndiaye','Diop','Fall','Sow','Diallo']],
+ NG:[['Chinedu','Emeka','Tunde','Kelechi'],['Okafor','Adeyemi','Okoye','Bello']],
+ DZ:[['Yacine','Mehdi','Amine','Riyad'],['Benali','Boudiaf','Mansouri','Benyahia']],
+ MA:[['Youssef','Amine','Achraf','Sofiane'],['El Amrani','Bennani','Alaoui','Idrissi']]
+};
+function generateUniqueClubRoster(club,baseReputation=null){
+ const info=rosterLeagueOf(club),rep=Math.max(35,Math.min(95,Number(baseReputation)||state?.clubReputation?.[club]?.score||initClubReputation()[club]?.score||48));
+ const seed=parseInt(rosterHash(club),36)||1,rnd=rosterRand(seed),tag=rosterHash(club).slice(-5);
+ const count=info.region==="BR"&&info.division==="D"?22:25,nationalities=rosterBuildNationalityList(club,count,rnd),usedNames=new Set();
+ return ROSTER_POSITIONS.slice(0,count).map((position,i)=>{
+  const nat=nationalities[i]||info.country,pool=ROSTER_NAME_POOLS[nat]||[ROSTER_FIRST_NAMES,ROSTER_SURNAMES];
+  let first,last,name;do{first=pool[0][Math.floor(rnd()*pool[0].length)];last=pool[1][Math.floor(rnd()*pool[1].length)];name=`${first} ${last}`;}while(usedNames.has(name));usedNames.add(name);
+  const age=17+Math.floor(rnd()*20),variation=Math.round((rnd()+rnd()+rnd()-1.5)*5);
+  const ageAdj=age<21?-1:age>33?-2:0,ovr=Math.max(35,Math.min(95,Math.round(rep+variation+ageAdj),rep+4));
+  return{id:`${tag}-${String(i+1).padStart(2,"0")}`,name,pos:position,age,nat,nationality:ROSTER_NATIONALITIES[nat]||"🌍 Internacional",ovr,traits:["Vel/Fin","Pas/Vis","Des/Cab","Cru/Vel","Arm/Pas","Col/Ref","Mar/Res"][Math.floor(rnd()*7)],potential:Math.max(ovr,Math.min(99,ovr+(age<22?Math.floor(rnd()*15):age<25?Math.floor(rnd()*8):0))),star:ovr>=88?"gold":""};
+ });
+}
 function allGameClubs(){return reputationClubPool().sort((a,b)=>a.localeCompare(b));}
 function renderRoster(){if(!state)return;const sel=$("rosterClubSelect");if(!sel)return;const clubs=allGameClubs();if(!sel.options.length){sel.innerHTML=clubs.map(c=>`<option value="${c}">${c}</option>`).join("");}const club=sel.value||state.club;if(sel.value!==club)sel.value=club;const roster=club===state.club?state.players:generateUniqueClubRoster(club);$("rosterTitle").textContent=`Elenco — ${club} (${roster.length} jogadores)`;$("rosterSummary").textContent=`Reputação ${getClubReputation(club)}/100 • força-base do elenco alinhada à reputação • jogadores fictícios exclusivos desta equipe.`;$("players").innerHTML=roster.map(p=>`<div class="row"><span>${p.star==="gold"?"⭐ ":""}${p.name} <small class="muted">${p.pos} • ${p.age} anos • ${p.nationality||ROSTER_NATIONALITIES[p.nat]||"🌍 Internacional"}${p.traits?" • "+p.traits:""}</small></span><b>${p.ovr}</b></div>`).join("");}
 function create(club,managerType="BR",division="A",leagueName=null){let leagues={A:[...A],B:[...B],C:[...C],D:D.flat()};return{year:2026,club,managerType,leagueName,division,round:0,budget:25,players:generateUniqueClubRoster(club,initClubReputation()[club]?.score),leagues,tables:{A:tableOf(A),B:tableOf(B),C:tableOf(C),D:tableOf(D.flat())},results:[],seasons:[],finished:false,cPhase:"liga",cRound:0,cGroups:null,cFinal:null,dPhase:"grupos",dRound:0,groups:makeGroups(D.flat()),dBracket:[],dChampion:null,dPromoted:[],dPlayoff:[],dPlayoffSemis:[],dPlayoffWinners:[],stateCups:initStateCups(),copa:initCopa(),europe:initEurope(),europe2:initEurope2(),southAmerica:initSouthAmerica(),saFormatVersion:2,southAmerica2:initSouthAmerica2(),libertadores:initLibertadores(),sudamericana:initSudamericana(),clubReputation:initClubReputation(),calendarPhase:"estaduais"}}
