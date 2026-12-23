@@ -885,7 +885,7 @@ function recordMatch(m){
   for(const p of roster){const key=club+'::'+(p.id||p.name),st=state.playerStats[key]||(state.playerStats[key]={id:p.id||p.name,name:p.name,club,pos:p.pos||'',ovr:Number(p.ovr)||60,goals:0,assists:0,yellow:0,red:0,apps:0,ratingTotal:0});st.apps++;st.ratingTotal+=5.8+(Number(p.ovr)||60)/100+(scorers.includes(p)?1.15:0)+(events.assists.some(e=>e.club===club&&e.player===p.name)?0.65:0)-(st.red?0.35:0);}
  }
  m.playerEvents=events;m.statsSeason=Number(state.year)||2026;
- recordMatch(m);return m;
+ state.results=state.results||[];state.results.unshift(m);return m;
 }
 function renderStats(){if(!state)return;const all=Object.values(state.playerStats||{}),sort=(k)=>[...all].filter(p=>p[k]>0).sort((a,b)=>b[k]-a[k]||b.ovr-a.ovr).slice(0,10),table=(title,rows,key)=>`<h3>${title}</h3><div class="scroll"><table><thead><tr><th>#</th><th>Jogador</th><th>Clube</th><th>${title==='Melhores jogadores'?'Nota média':title==='Cartões'?'Amarelos / vermelhos':title==='Assistências'?'Assist.':'Gols'}</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td>${i+1}</td><td>${p.name}</td><td>${p.club}</td><td>${key==='rating'?((p.ratingTotal/Math.max(1,p.apps)).toFixed(1)):key==='cards'?`${p.yellow} / ${p.red}`:p[key]}</td></tr>`).join('')||'<tr><td colspan="4">Ainda sem dados. Simule algumas partidas.</td></tr>'}</tbody></table></div>`;
  const goals=sort('goals'),assists=sort('assists'),cards=[...all].filter(p=>p.yellow+p.red>0).sort((a,b)=>(b.yellow+b.red*2)-(a.yellow+a.red*2)).slice(0,10),best=[...all].filter(p=>p.apps>=2).sort((a,b)=>(b.ratingTotal/b.apps)-(a.ratingTotal/a.apps)).slice(0,10);
