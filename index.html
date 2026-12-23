@@ -776,15 +776,59 @@ const ROSTER_NAME_POOLS={
  DZ:[['Yacine','Mehdi','Amine','Riyad'],['Benali','Boudiaf','Mansouri','Benyahia']],
  MA:[['Youssef','Amine','Achraf','Sofiane'],['El Amrani','Bennani','Alaoui','Idrissi']]
 };
+
+ // Bancos nacionais ampliados: cada código de país tem nomes próprios coerentes.
+ Object.assign(ROSTER_NAME_POOLS,{
+ GB:[['Oliver','Harry','George','Jack','Charlie','Jacob','Thomas','Oscar','James','William'],['Smith','Jones','Taylor','Brown','Wilson','Davies','Evans','Wilson','Thomas','Robinson']],
+ TR:[['Emir','Kerem','Arda','Yusuf','Eren','Mert','Can','Deniz'],['Yılmaz','Kaya','Demir','Şahin','Çelik','Yıldız','Aydın','Öztürk']],
+ NL:[['Daan','Sem','Milan','Lars','Luuk','Jesse','Thijs','Bram'],['de Jong','Jansen','de Vries','van den Berg','Bakker','Visser','Smit','Meijer']],
+ PT:[['João','Diogo','Gonçalo','Rafael','Tiago','Afonso','Duarte','Francisco'],['Silva','Santos','Ferreira','Pereira','Oliveira','Costa','Rodrigues','Martins']],
+ RS:[['Luka','Nikola','Marko','Stefan','Aleksandar','Filip','Vuk','Miloš'],['Jović','Petrović','Nikolić','Jovanović','Marković','Ilić','Stanković','Pavlović']],
+ HR:[['Luka','Ivan','Mateo','Josip','Ante','Marko','Toni','Lovro'],['Kovačić','Babić','Novak','Matić','Perišić','Knežević','Radić','Marić']],
+ IS:[['Aron','Einar','Birkir','Andri','Hákon','Viktor'],['Jónsson','Sigurðsson','Einarsson','Ólafsson','Gunnarsson','Kristjánsson']],
+ UA:[['Oleksandr','Andriy','Dmytro','Maksym','Artem','Mykhailo'],['Shevchenko','Bondarenko','Kovalenko','Tkachenko','Kovalchuk','Melnyk']],
+ DK:[['William','Noah','Oscar','Carl','Malthe','Magnus'],['Nielsen','Jensen','Hansen','Pedersen','Andersen','Christensen']],
+ SE:[['Oscar','Hugo','Elias','William','Alexander','Liam'],['Andersson','Johansson','Karlsson','Nilsson','Eriksson','Larsson']],
+ NO:[['Erling','Sander','Oskar','Magnus','Tobias','Emil'],['Hansen','Johansen','Olsen','Larsen','Andersen','Pedersen']],
+ BE:[['Noah','Arthur','Louis','Victor','Mathis','Jules'],['Peeters','Janssens','Maes','Jacobs','Mertens','Willems']],
+ AT:[['Florian','Lukas','David','Felix','Tobias','Paul'],['Gruber','Huber','Bauer','Wagner','Müller','Pichler']],
+ IE:[['Sean','Conor','Cian','Liam','Finn','Ronan'],['Murphy','Kelly','O’Sullivan','Walsh','Byrne','Ryan']],
+ GR:[['Giorgos','Dimitris','Nikos','Kostas','Vasilis','Alexandros'],['Papadopoulos','Pappas','Nikolaou','Georgiou','Dimitriou','Kostas']],
+ CH:[['Noah','Luca','Nico','Leandro','Silvan','Jan'],['Müller','Meier','Schmid','Keller','Weber','Huber']],
+ AT:[['Florian','Lukas','David','Felix','Tobias','Paul'],['Gruber','Huber','Bauer','Wagner','Müller','Pichler']],
+ IT:[['Lorenzo','Matteo','Alessandro','Riccardo','Federico','Andrea','Gabriele','Tommaso'],['Rossi','Russo','Ferrari','Esposito','Romano','Gallo','Conti','Costa']],
+ EC:[['Alexander','Piero','Kendry','Moisés','Janner','Jeremy'],['Caicedo','Preciado','Valencia','Plata','Méndez','Angulo']],
+ PE:[['André','Piero','Luis','Jairo','Renato','Joao'],['Quispe','Flores','Cueva','Carrillo','Gonzales','Advíncula']],
+ BO:[['Miguel','Jeyson','Ramiro','Henry','Jaume','Bruno'],['Vaca','Saucedo','Arce','Justiniano','Cuéllar','Moreno']],
+ VE:[['Yeferson','Jefferson','Rómulo','Salomón','Telasco','Eduard'],['Soteldo','Rondón','Machís','Córdova','Herrera','González']],
+ MX:[['Santiago','Diego','Sebastián','Emiliano','Mateo','Gael'],['Hernández','García','Martínez','López','González','Pérez']],
+ US:[['Liam','Noah','Jackson','Ethan','Mason','Logan'],['Johnson','Williams','Brown','Jones','Davis','Miller']],
+ CA:[['Liam','Ethan','Noah','Lucas','Owen','Jacob'],['Smith','Brown','Tremblay','Martin','Roy','Wilson']],
+ JP:[['Haruto','Daichi','Kaito','Ren','Sota','Yuto','Riku','Takumi'],['Tanaka','Sato','Suzuki','Watanabe','Ito','Yamamoto','Nakamura','Kobayashi']],
+ KR:[['Min-jae','Ji-ho','Seo-jun','Do-yun','Ha-jun','Ye-jun'],['Kim','Lee','Park','Choi','Jung','Kang']],
+ IR:[['Mehdi','Soroush','Amir','Ali','Reza','Arman'],['Mohammadi','Hosseini','Ahmadi','Karimi','Rahimi','Jafari']],
+ SA:[['Salem','Faisal','Nasser','Khalid','Yousef','Abdullah'],['Al-Dawsari','Al-Qahtani','Al-Harbi','Al-Mutairi','Al-Otaibi','Al-Shahrani']],
+ AU:[['Liam','Jack','Oliver','Noah','William','Cooper'],['Smith','Jones','Williams','Brown','Wilson','Taylor']],
+ SN:[['Sadio','Amadou','Moussa','Ibrahima','Cheikh','Mamadou','Pape','Ousmane'],['Ndiaye','Diop','Fall','Sow','Diallo','Ba','Cissé','Gueye']],
+ NG:[['Chinedu','Emeka','Tunde','Kelechi','Samuel','Victor'],['Okafor','Adeyemi','Okoye','Bello','Nwankwo','Eze']],
+ GH:[['Kwame','Kofi','Yaw','Abdul','Thomas','Daniel'],['Mensah','Asante','Boateng','Owusu','Appiah','Osei']],
+ CI:[['Yaya','Didier','Franck','Serge','Wilfried','Jean'],['Touré','Koné','Traoré','Kouassi','Bamba','Gervinho']],
+ CM:[['André','Jean','Samuel','Christian','Bryan','Fabrice'],['Onana','Ekambi','Aboubakar','Tchouaméni','Moukoudi','Nguemo']],
+ ML:[['Moussa','Adama','Seydou','Lassana','Cheick','Boubacar'],['Coulibaly','Traoré','Keita','Diarra','Sissoko','Sangaré']],
+ CD:[['Cédric','Chancel','Yannick','Dieumerci','Gaël','Arthur'],['Bakambu','Mbemba','Bolasie','Kakuta','Lukaku','Mabiala']],
+ TN:[['Wahbi','Youssef','Anis','Hannibal','Aymen','Ali'],['Khazri','Msakni','Laïdouni','Talbi','Dräger','Ben Slimane']],
+ EG:[['Mohamed','Omar','Mostafa','Mahmoud','Ahmed','Amr'],['Salah','Hegazy','Elneny','Marmoush','Trezeguet','Fathi']],
+ ZA:[['Thabo','Sipho','Lebo','Themba','Bongani','Lyle'],['Mokoena','Nkosi','Dlamini','Zulu','Mahlangu','Modise']]
+ });
 function generateUniqueClubRoster(club,baseReputation=null){
  const info=rosterLeagueOf(club),rep=Math.max(35,Math.min(95,Number(baseReputation)||state?.clubReputation?.[club]?.score||initClubReputation()[club]?.score||48));
  const seed=parseInt(rosterHash(club),36)||1,rnd=rosterRand(seed),tag=rosterHash(club).slice(-5);
  const count=info.region==="BR"&&info.division==="D"?22:25,nationalities=rosterBuildNationalityList(club,count,rnd),usedNames=new Set();
  return ROSTER_POSITIONS.slice(0,count).map((position,i)=>{
   const nat=nationalities[i]||info.country,pool=ROSTER_NAME_POOLS[nat]||[ROSTER_FIRST_NAMES,ROSTER_SURNAMES];
-  let first,last,name;do{first=pool[0][Math.floor(rnd()*pool[0].length)];last=pool[1][Math.floor(rnd()*pool[1].length)];name=`${first} ${last}`;}while(usedNames.has(name));usedNames.add(name);
+  let first,last,name,tries=0;do{first=pool[0][Math.floor(rnd()*pool[0].length)];last=pool[1][Math.floor(rnd()*pool[1].length)];name=`${first} ${last}`;tries++;if(tries>100&&!usedNames.has(name))break;if(tries>100)name=`${first} ${last} ${i+1}`;}while(usedNames.has(name));usedNames.add(name);
   const age=17+Math.floor(rnd()*20),variation=Math.round((rnd()+rnd()+rnd()-1.5)*5);
-  const ageAdj=age<21?-1:age>33?-2:0,ovr=Math.max(35,Math.min(95,Math.round(rep+variation+ageAdj),rep+4));
+  const ageAdj=age<21?-1:age>33?-2:0,ovr=Math.max(35,Math.min(95,Math.round(rep+variation+ageAdj),rep+3));
   return{id:`${tag}-${String(i+1).padStart(2,"0")}`,name,pos:position,age,nat,nationality:ROSTER_NATIONALITIES[nat]||"🌍 Internacional",ovr,traits:["Vel/Fin","Pas/Vis","Des/Cab","Cru/Vel","Arm/Pas","Col/Ref","Mar/Res"][Math.floor(rnd()*7)],potential:Math.max(ovr,Math.min(99,ovr+(age<22?Math.floor(rnd()*15):age<25?Math.floor(rnd()*8):0))),star:ovr>=88?"gold":""};
  });
 }
