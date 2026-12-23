@@ -699,12 +699,17 @@ const ROSTER_PRIMARY={
 "Liga Argentina":"AR","Primera Nacional":"AR","Campeonato Uruguaio":"UY","Segunda División":"UY","Campeonato Chileno":"CL","Primera B":"CL","Campeonato Paraguaio":"PY","Segunda División Paraguai":"PY","Campeonato Colombiano":"CO","Primera B Colombia":"CO","Campeonato Equatoriano":"EC","Serie B Equador":"EC","Campeonato Boliviano":"BO","Campeonato Venezuelano":"VE","Segunda División Venezuela":"VE","Campeonato Peruano":"PE"};
 function rosterLeagueOf(club){
  const countryFromLeague=(league)=>{if(league.includes("🇦🇷"))return "AR";if(league.includes("🇺🇾"))return "UY";if(league.includes("🇨🇱"))return "CL";if(league.includes("🇨🇴"))return "CO";if(league.includes("🇵🇾"))return "PY";if(league.includes("🇪🇨"))return "EC";if(league.includes("🇵🇪"))return "PE";if(league.includes("🇧🇴"))return "BO";if(league.includes("🇻🇪"))return "VE";return null;};
- if(A.includes(club))return {country:"BR",division:"A",region:"BR"};if(B.includes(club))return {country:"BR",division:"B",region:"BR"};if(C.includes(club))return {country:"BR",division:"C",region:"BR"};if(D.flat().includes(club))return {country:"BR",division:"D",region:"BR"};
- for(const [league,clubs] of Object.entries(EURO||{}))if(clubs.includes(club))return {league,country:ROSTER_PRIMARY[league.replace(/^.*? /,'')]||ROSTER_PRIMARY[league]||"ES",division:1,region:"EURO"};
- for(const [league,clubs] of Object.entries(EURO2||{}))if(clubs.includes(club)){let key=league.replace(/^.*? /,'');return {league,country:ROSTER_PRIMARY[key]||ROSTER_PRIMARY[league]||"GB",division:2,region:"EURO"};}
- for(const [league,clubs] of Object.entries(SOUTH_AMERICA||{}))if(clubs.includes(club)){let key=league.replace(/^.*? /,'');return {league,country:countryFromLeague(league)||ROSTER_PRIMARY[key]||"PE",division:1,region:"SA"};}
- for(const [league,clubs] of Object.entries(SOUTH_AMERICA2||{}))if(clubs.includes(club)){let key=league.replace(/^.*? /,'');let country=countryFromLeague(league)||ROSTER_PRIMARY[key]||"PE";return {league,country,division:2,region:"SA"};}
- return {country:"BR",division:"A",region:"BR"};
+ // Primeiro identifica as divisões nacionais brasileiras, evitando confundir clubes estaduais com ligas estrangeiras.
+ if(A.includes(club))return {country:"BR",division:"A",region:"BR"};
+ if(B.includes(club))return {country:"BR",division:"B",region:"BR"};
+ if(C.includes(club))return {country:"BR",division:"C",region:"BR"};
+ if(D.flat().includes(club))return {country:"BR",division:"D",region:"BR"};
+ if(Object.values(estaduais||{}).some(list=>list.includes(club)))return {country:"BR",division:"D",region:"BR",stateClub:true};
+ for(const [league,clubs] of Object.entries(SOUTH_AMERICA||{}))if(clubs.includes(club))return {league,country:countryFromLeague(league)||ROSTER_PRIMARY[league.replace(/^.*? /,'')]||"PE",division:1,region:"SA"};
+ for(const [league,clubs] of Object.entries(SOUTH_AMERICA2||{}))if(clubs.includes(club))return {league,country:countryFromLeague(league)||ROSTER_PRIMARY[league.replace(/^.*? /,'')]||"PE",division:2,region:"SA"};
+ for(const [league,clubs] of Object.entries(EURO||{}))if(clubs.includes(club)){const key=league.replace(/^.*? /,'');return {league,country:ROSTER_PRIMARY[key]||ROSTER_PRIMARY[league]||"ES",division:1,region:"EURO"};}
+ for(const [league,clubs] of Object.entries(EURO2||{}))if(clubs.includes(club)){const key=league.replace(/^.*? /,'');return {league,country:ROSTER_PRIMARY[key]||ROSTER_PRIMARY[league]||"GB",division:2,region:"EURO"};}
+ return {country:"BR",division:"D",region:"BR",unclassified:true};
 }
 function rosterCountry(club){return rosterLeagueOf(club).country;}
 function rosterMixFor(club){
@@ -745,14 +750,11 @@ function rosterMixFor(club){
 }
 function rosterCountriesForGroup(group,domestic){if(group==="DOM")return [domestic];if(group==="BR")return ["BR"];if(group==="FOREIGN")return [...new Set([...ROSTER_GROUPS.EUROPE,...ROSTER_GROUPS.SOUTH_AMERICA,...ROSTER_GROUPS.AFRICA,...ROSTER_GROUPS.ASIA,"US","CA","MX","CR","HN","JM","NZ"])].filter(x=>x!==domestic);let arr=ROSTER_GROUPS[group]||[];return arr.filter(x=>x!==domestic);}
 function rosterBuildNationalityList(club,count,rnd){
- const info=rosterLeagueOf(club),mix=rosterMixFor(club),items=[];let fractions=[];
- for(const [group,pct] of mix){const exact=count*pct/100,n=Math.floor(exact);fractions.push({group,n,frac:exact-n,pct});}
- let remain=count-fractions.reduce((a,x)=>a+x.n,0);fractions.sort((a,b)=>b.frac-a.frac);
- for(let i=0;i<remain;i++)fractions[i%fractions.length].n++;
- // Garante pelo menos um representante de cada região com percentual positivo, quando houver vagas.
- const active=fractions.filter(x=>x.pct>0);
- for(const x of active){if(x.n===0){const donor=fractions.filter(y=>y.n>1).sort((a,b)=>b.n-a.n)[0];if(donor){donor.n--;x.n++;}}}
- for(const x of fractions){const pool=rosterCountriesForGroup(x.group,info.country);for(let i=0;i<x.n;i++)items.push(pool[Math.floor(rnd()*pool.length)]||info.country);}
+ const info=rosterLeagueOf(club),mix=rosterMixFor(club),items=[];
+ const fractions=mix.map(([group,pct],index)=>{const exact=count*pct/100;return {group,n:Math.floor(exact),frac:exact-Math.floor(exact),index};});
+ let remain=count-fractions.reduce((sum,x)=>sum+x.n,0);
+ [...fractions].sort((a,b)=>b.frac-a.frac||a.index-b.index).slice(0,remain).forEach(x=>x.n++);
+ for(const x of fractions){const pool=rosterCountriesForGroup(x.group,info.country);for(let i=0;i<x.n;i++)items.push(pool.length?pool[Math.floor(rnd()*pool.length)]:info.country);}
  for(let i=items.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
  return items;
 }
@@ -820,6 +822,25 @@ const ROSTER_NAME_POOLS={
  EG:[['Mohamed','Omar','Mostafa','Mahmoud','Ahmed','Amr'],['Salah','Hegazy','Elneny','Marmoush','Trezeguet','Fathi']],
  ZA:[['Thabo','Sipho','Lebo','Themba','Bongani','Lyle'],['Mokoena','Nkosi','Dlamini','Zulu','Mahlangu','Modise']]
  });
+Object.assign(ROSTER_NAME_POOLS,{
+ UY:[['Facundo','Agustín','Martín','Diego','Nicolás','Bruno'],['Rodríguez','Pereira','Silva','Suárez','Olivera','Cabrera']],
+ VE:[['Yeferson','Salomón','Darwin','Josef','Rómulo'],['Rondón','Machís','Soteldo','Cáceres','Herrera']],
+ EC:[['Enner','Moisés','Piero','Jeremy','Ángel'],['Valencia','Caicedo','Hincapié','Páez','Preciado']],
+ PE:[['André','Paolo','Gianluca','Piero','Christian'],['Carrillo','Guerrero','Lapadula','Reyna','Cueva']],
+ BO:[['Miguelito','Ramiro','Marcelo','Henry','Jaume'],['Terceros','Vaca','Moreno','Cuéllar','Ribera']],
+ JM:[['Leon','Andre','Michail','Bobby','Demarai'],['Bailey','Gray','Antonio','Reid','Lawrence']],
+ NZ:[['Chris','Liberato','Ben','Joe','Winston'],['Wood','Cacace','Waine','Bell','Reid']],
+ IE:[['Liam','Sean','Conor','Evan','Cian'],['O’Sullivan','Murphy','Kelly','Doyle','Byrne']],
+ US:[['Tyler','Jordan','Christian','Weston','Caden'],['Adams','Pulisic','McKennie','Robinson','Reyna']],
+ CA:[['Alphonso','Jonathan','Stephen','Tajon','Ismaël'],['Davies','David','Eustáquio','Buchanan','Koné']],
+ MX:[['Santiago','Hirving','Edson','Raúl','Julián'],['Giménez','Lozano','Álvarez','Jiménez','Quiñones']],
+ IS:[['Aron','Hákon','Gylfi','Jón','Albert'],['Gunnarsson','Haraldsson','Sigurðsson','Gudmundsson','Guðjohnsen']],
+ RS:[['Luka','Dušan','Filip','Nemanja','Aleksandar'],['Jović','Vlahović','Kostić','Milenković','Mitrović']],
+ HR:[['Luka','Mateo','Joško','Ivan','Marcelo'],['Modrić','Kovačić','Gvardiol','Perišić','Brozović']],
+ AL:[['Arben','Erlis','Blerim','Altin','Rey'],['Hoxha','Krasniqi','Berisha','Shehu','Manaj']],
+ SN:[['Sadio','Amadou','Moussa','Ibrahima','Cheikh'],['Ndiaye','Diop','Fall','Sow','Diallo']]
+});
+
 function generateUniqueClubRoster(club,baseReputation=null){
  const info=rosterLeagueOf(club),rep=Math.max(35,Math.min(95,Number(baseReputation)||state?.clubReputation?.[club]?.score||initClubReputation()[club]?.score||48));
  const seed=parseInt(rosterHash(club),36)||1,rnd=rosterRand(seed),tag=rosterHash(club).slice(-5);
@@ -1114,96 +1135,4 @@ function renderCalendar(){
   const list=listAll.filter(e=>(scope==="Todos"||e.category===scope)&&(mo==="Todos"||e.month===Number(mo)));
   const played=list.filter(e=>e.played).length;
   $("calendarSummary").textContent=`${club} • ${list.length} jogos • ${played} realizados • ${list.length-played} previstos`;
-  $("calendarMatches").innerHTML=list.map(e=>`<div class="row"><span><small class="tag">${e.date} • ${e.competition}</small><br><b>${e.h} x ${e.a}</b><br><small class="muted">${e.round?"Rodada "+e.round:"Fase eliminatória"}</small></span><span style="text-align:right"><b>${e.score||(e.played?"Realizado":"A programar")}</b><br><small class="muted">${e.played?"Concluído":"Previsto"}</small></span></div>`).join("")||`<div class="notice">Não há jogos do ${club} nesta seleção. Confira se a competição já divulgou os confrontos.</div>`;
- }
- $("calScope").onchange=draw;$("calMonth").onchange=draw;draw();
-}
-function clubOptions(){
-  const out=[];
-  const add=(type,league,clubs,label)=>{const list=Array.isArray(clubs)?clubs:(Array.isArray(clubs?.teams)?clubs.teams:[]);for(const c of list){if(typeof c==="string"&&c.trim())out.push({value:`${type}|${league}|${c}`,label:`${label} — ${c}`});}};
-  for(const k of ["A","B","C","D"]){
-    const saved=state?.leagues?.[k];
-    const clubs=Array.isArray(saved)&&saved.length?saved:({A,B,C,D:D.flat()})[k];
-    add("BR",k,clubs,`Brasil • Série ${k}`);
-  }
-  for(const [league,clubs] of Object.entries(state?.europe||initEurope()))add("EURO",league,clubs,`Europa • ${league}`);
-  for(const [league,clubs] of Object.entries(state?.europe2||initEurope2()))add("EURO2",league,clubs,`Europa • ${league} (2ª)`);
-  for(const [league,clubs] of Object.entries(state?.southAmerica||initSouthAmerica()))add("SA",league,clubs,`América do Sul • ${league}`);
-  for(const [league,clubs] of Object.entries(state?.southAmerica2||initSouthAmerica2()))add("SA2",league,clubs,`América do Sul • ${league} (2ª)`);
-  const unique=new Map();for(const o of out)if(!unique.has(o.value))unique.set(o.value,o);
-  return [...unique.values()];
-}
-function populateClubSelector(){
-  const sel=$("club");if(!sel)return;
-  let options=[];
-  // Carrega primeiro as divisões brasileiras, sem depender da inicialização
-  // das ligas internacionais ou do save local.
-  try{for(const k of ["A","B","C","D"]){const clubs=k==="D"?D.flat():({A,B,C})[k];for(const c of clubs||[])if(typeof c==="string"&&c.trim())options.push({value:`BR|${k}|${c}`,label:`Brasil • Série ${k} — ${c}`});}}catch(e){}
-  // Acrescenta as ligas internacionais sem deixar uma liga com erro
-  // impedir que a lista principal de clubes apareça.
-  try{for(const [league,clubs] of Object.entries(EURO||{}))for(const c of clubs||[])options.push({value:`EURO|${league}|${c}`,label:`Europa • ${league} — ${c}`});}catch(e){}
-  try{for(const [league,clubs] of Object.entries(EURO2||{}))for(const c of clubs||[])options.push({value:`EURO2|${league}|${c}`,label:`Europa • ${league} (2ª) — ${c}`});}catch(e){}
-  try{const extra=clubOptions();for(const o of extra)if(!options.some(x=>x.value===o.value))options.push(o);}catch(e){}
-  const unique=new Map();for(const o of options)if(o?.value&&!unique.has(o.value))unique.set(o.value,o);
-  options=[...unique.values()];
-  sel.innerHTML=`<option value="">Selecione seu clube...</option>`+options.map(o=>`<option value="${o.value}">${o.label}</option>`).join("");
-  if(!options.length){sel.innerHTML='<option value="">Não foi possível carregar os clubes</option>';$("msg").textContent="Não foi possível montar a lista de clubes. Atualize a página e tente novamente.";return;}
-  sel.disabled=false;
-}
-try{populateClubSelector();}catch(e){const sel=$("club");if(sel)sel.innerHTML='<option value="">Falha ao carregar clubes — atualize a página</option>';console.error("Falha na lista de clubes:",e);}
-function refreshClubSwitch(){const sel=$("novoClube");if(!sel)return;const current=`${state.managerType||"BR"}|${state.leagueName||state.division}|${state.club}`;sel.innerHTML=clubOptions().map(o=>`<option value="${o.value}" ${o.value===current?"selected":""}>${o.label}</option>`).join("");$("trocarClube").disabled=!state;sel.disabled=!state;$("confirmarTroca").disabled=!state;}
-function switchManagedClub(){if(!state||state.finished)return;const [type,league,club]=$("novoClube").value.split("|");if(!club||club===state.club&&type===(state.managerType||"BR"))return;const previousClub=state.club;let entry;if(type==="BR")entry=create(club,"BR",league,null);else if(type==="EURO")entry=create(club,"EURO", "EURO",league);else if(type==="EURO2")entry=create(club,"EURO2","EURO2",league);else if(type==="SA")entry=create(club,"SA","SA",league);else entry=create(club,"SA2","SA2",league);state.club=club;state.managerType=type;state.division=league;state.leagueName=type==="BR"?null:league;state.players=entry.players;state.budget=Math.max(10,Math.round((state.budget||25)*0.8));state.clubChanges=state.clubChanges||[];state.clubChanges.unshift({year:state.year,round:state.round,from:previousClub,to:club,competition:league});save();render();$("msg").textContent=`Você assumiu o ${club}! A temporada ${state.year} continua na rodada ${state.round}. Seu antigo clube agora será controlado pela IA.`;}
-function getNextManagedFixture(){
- if(!state||!state.club)return null;
- const club=state.club;
- const find=(games,competition,stage)=>{if(!Array.isArray(games))return null;for(const g of games){let h,a;if(Array.isArray(g)){[h,a]=g;}else if(g&&typeof g==="object"){h=g.h||g.home||g.homeTeam;a=g.a||g.away||g.awayTeam;}if(h===club||a===club)return {opponent:h===club?a:h,home:h===club,competition,stage};}return null;};
- const phases=c=>{let f=null;if(c.phase==="liga"||!c.phase){for(let r=Math.max(0,c.round||0);r<(c.schedule||[]).length;r++){f=find(c.schedule[r],"",`Rodada ${r+1}`);if(f)return f;}}if(c.phase==="quartas"||c.phase==="quartas_de_final"){f=find(c.quarters,"","Quartas de final");if(f)return f;}if(c.phase==="semifinal_ida"||c.phase==="semifinais"){f=find(c.semis,"","Semifinal • ida");if(f)return f;}if(c.phase==="semifinal_volta"){f=find((c.semis||[]).map(([h,a])=>[a,h]),"","Semifinal • volta");if(f)return f;}if(c.phase==="final_ida"&&Array.isArray(c.final)){f=find([c.final],"","Final • ida");if(f)return f;}if(c.phase==="final_volta"&&Array.isArray(c.final)){f=find([[c.final[1],c.final[0]]],"","Final • volta");if(f)return f;}if(c.phase==="quadrangular_rebaixamento"&&c.relegationTeams?.includes(club)){const t=c.relegationTeams,rounds=[[[t[0],t[1]],[t[2],t[3]]],[[t[0],t[2]],[t[1],t[3]]],[[t[0],t[3]],[t[1],t[2]]]],r=c.relegationRound||0,games=r<3?rounds[r]||[]:(rounds[r-3]||[]).map(([h,a])=>[a,h]);f=find(games,"","Quadrangular de permanência • rodada "+(r+1));if(f)return f;}return null;};
- if(state.calendarPhase==="estaduais"){for(const [uf,c] of Object.entries(state.stateCups||{})){if(c.done||!(c.teams||[]).includes(club))continue;let f=phases(c);if(f){f.competition=uf==="Rio Grande do Sul"?"Campeonato Gaúcho":uf==="São Paulo"?"Campeonato Paulista":"Campeonato Estadual • "+uf;return f;}if(uf==="Rio Grande do Sul"&&c.farroupilha){const ff=c.farroupilha;if(ff.phase==="semifinal_ida")f=find(ff.semis,"Taça Farroupilha","Semifinal • ida");else if(ff.phase==="semifinal_volta")f=find((ff.semis||[]).map(([h,a])=>[a,h]),"Taça Farroupilha","Semifinal • volta");else if(ff.phase==="final_ida")f=find([ff.final],"Taça Farroupilha","Final • ida");else if(ff.phase==="final_volta")f=find([[ff.final?.[1],ff.final?.[0]]],"Taça Farroupilha","Final • volta");if(f){f.competition="Taça Farroupilha";return f;}}}}
- const mt=state.managerType||"BR";if(["EURO","EURO2","SA","SA2"].includes(mt)){const store=mt==="EURO"?state.europe:mt==="EURO2"?state.europe2:mt==="SA"?state.southAmerica:state.southAmerica2,l=store?.[state.leagueName];if(l&&!l.champion){for(let r=Math.max(0,l.round||0);r<(l.schedule||[]).length;r++){let f=find(l.schedule[r],state.leagueName,`Rodada ${r+1}`);if(f)return f;}}}else if(mt==="BR"){const k=state.division;if(k==="A"||k==="B"){for(let r=Math.max(0,state.round||0);r<(state.schedules?.[k]||[]).length;r++){let f=find(state.schedules[k][r],"Brasileirão Série "+k,`Rodada ${r+1}`);if(f)return f;}}if(k==="C"&&state.cPhase==="liga"){for(let r=Math.max(0,state.cRound||0);r<(state.schedules?.C||[]).length;r++){let f=find(state.schedules.C[r],"Brasileirão Série C",`Rodada ${r+1}`);if(f)return f;}}}return null;
-}
-function renderNextOpponent(){const el=$("nextOpponent");if(!el)return;if(!state){el.textContent="O próximo adversário aparecerá quando iniciar a carreira.";return;}const f=getNextManagedFixture();if(!f){el.innerHTML="<b>📅 Próximo jogo</b><br>Nenhum próximo confronto foi encontrado nesta fase. Confira a próxima rodada da competição.";return;}el.innerHTML=`<b>⚽ Próximo adversário</b><br><span class="tag">${f.competition} • ${f.stage}</span><br><strong>${f.home?state.club:f.opponent} ${f.home?"(Casa)":"(Fora)"} × ${f.home?f.opponent:state.club} ${f.home?"":"(Casa)"}</strong>`;}
-function render(){if(!state)return;$("rodada").textContent=state.calendarPhase==="estaduais"?`${state.year} • Estaduais`:`${state.year} • ${state.round}/${seasonRoundLimit()}`;$("saldo").textContent=money(state.budget);let stateTable=null;if(state.calendarPhase==="estaduais"&&state.managerType==="BR"){const cup=Object.values(state.stateCups||{}).find(c=>(c.teams||[]).includes(state.club));stateTable=cup?.table?.find(x=>x.club===state.club)||null;}let t=state.managerType==="EURO"?state.europe?.[state.leagueName]?.table.find(x=>x.club===state.club):state.managerType==="EURO2"?state.europe2?.[state.leagueName]?.table.find(x=>x.club===state.club):state.managerType==="SA"?state.southAmerica?.[state.leagueName]?.table.find(x=>x.club===state.club):state.managerType==="SA2"?state.southAmerica2?.[state.leagueName]?.table.find(x=>x.club===state.club):(stateTable||state.tables[state.division]?.find(x=>x.club===state.club));$("campanha").textContent=t?`${t.v}V • ${t.e}E • ${t.d}D`:"0V • 0E • 0D";$("pontos").textContent=t?.p||0;renderRoster();$("proxima").classList.toggle("hidden",!state.finished);$("simular").disabled=state.finished;renderDivisions();renderTable();renderResults();renderSeasons();renderKnockout();renderStateCup();renderCalendar();renderCopa();renderEurope();renderEurope2();renderSouthAmerica();renderLibertadores();renderSudamericana();renderNationalCups();renderNationalCupsCalendar();renderSupercups();renderReputation();refreshClubSwitch();renderNextOpponent();$("simular").textContent=state.calendarPhase==="estaduais"?"Simular rodada dos estaduais":"Simular próxima rodada"}
-function renderDivisions(){$("divisions").innerHTML=["A","B","C","D"].map(k=>`<div class="row"><span><b>Série ${k}</b><br><small class="muted">${k==="A"||k==="B"?"Pontos corridos • 38 rodadas":k==="C"?"19 rodadas + quadrangulares + final":"16 grupos • 64 classificados • mata-mata ida e volta"}</small></span><b>${state.leagues[k].length} clubes</b></div>`).join("")+`<div class="notice">${cStatus()}<br>${dStatus()}</div>`}
-function standingsTable(data,highlight=true){return `<div class="scroll"><table><tr><th>#</th><th>Clube</th><th>PTS</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>SG</th></tr>${data.map((x,i)=>`<tr style="${highlight&&x.club===state.club?'background:#1d3c2a':''}"><td>${i+1}</td><td>${x.club}</td><td><b>${x.p}</b></td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td><td>${x.gp}</td><td>${x.gc}</td><td>${x.sg}</td></tr>`).join("")}</table></div>`}
-function renderTable(){let k=$("leagueSelect").value||state.division;let data=rank(state.tables[k]);$("tableTitle").textContent="Classificação — Série "+k;let extra=k==="C"&&state.cPhase!=="liga"&&state.cGroups?`<div class="notice"><b>Quadrangulares da Série C</b>${state.cGroups.map((g,i)=>`<p>Grupo ${i+1}: ${rank(g.table).map(x=>x.club+" ("+x.p+" pts)").join(" • ")}</p>`).join("")} ${state.cFinal?.played?`Final: ${state.cFinal.teams.join(" x ")} — campeão ${state.cFinal.winner}`:""}</div>`:"";let dGroups=k==="D"&&state.groups?`<h3>Grupos da Série D</h3><p class="muted">Os 4 melhores de cada grupo avançam para a segunda fase.</p><div class="grid">${state.groups.map((schedule,i)=>{let clubs=[...new Set(schedule[0].flat())];let groupTable=rank(state.tables.D.filter(x=>clubs.includes(x.club)));return `<div class="card"><b>Grupo ${String.fromCharCode(65+i)}</b>${standingsTable(groupTable,false)}</div>`}).join("")}</div><div class="notice">Fase atual: ${dStatus()}</div>`:"";$("table").innerHTML=dGroups+extra+(k==="D"?"":standingsTable(data));}
-function resultCompetition(m){if(m.k==="Estadual")return `${m.uf?"Campeonato "+m.uf:"Campeonato estadual"} • ${m.stage||"Partida"}`;if(m.k==="Copa do Brasil")return `Copa do Brasil • ${m.stage||""}`;if(["A","B","C","D"].includes(String(m.k)))return `Brasileirão Série ${m.k} • ${m.stage||"Rodada "+m.r}`;if(m.k==="Libertadores")return `Libertadores • ${m.stage||""}`;return `${m.k||"Competição"} • ${m.stage||("Rodada "+(m.r||""))}`;}
-function renderResults(){let club=state.club;let mine=(state.results||[]).filter(m=>m.h===club||m.a===club);let html=mine.slice(0,220).map(m=>{let home=m.h===club;return `<div class="row"><span><small class="tag">${resultCompetition(m)}</small><br>${m.h} ${home?"(Casa)":""} x ${m.a} ${!home?"(Fora)":""}</span><b>${m.x}–${m.y}</b></div>`}).join("");$("matchList").innerHTML=html||"Seu clube ainda não disputou partidas.";let last=mine[0];$("ultimo").innerHTML=last?`<small class="tag">${resultCompetition(last)}</small><br><b>${last.h} ${last.x}–${last.y} ${last.a}</b>`:"Nenhuma partida disputada pelo seu clube.";}
-function renderSeasons(){$("seasons").innerHTML=state.seasons.map(s=>{let m=s.movement;return `<div class="card" style="margin:10px 0"><b>Temporada ${s.year}</b><div>Campeão A: <b>${s.champion}</b> • C: ${s.cChampion} • D: ${s.dChampion}</div><small class="muted">B→A: ${m.upB.join(", ")}<br>A→B: ${m.downA.join(", ")}<br>C→B: ${m.upC.join(", ")}<br>B→C: ${m.downB.join(", ")}<br>D→C: ${m.upD.join(", ")}<br>C→D: ${m.downC.join(", ")}<br><b>Europa:</b><br>${Object.entries(s.europeMovement||{}).map(([league,e])=>`${league}: sobem ${e.up.join(", ")} • descem ${e.down.join(", ")}${(e.playoffs||[]).map(p=>` • ${p.name}: ${p.winner||"sem vencedor"}`).join("")}`).join("<br>")}</small></div>`}).join("")+(state.clubChanges?.length?`<div class="card"><b>Histórico de trocas de clube</b>${state.clubChanges.map(c=>`<div class="row">Temporada ${c.year}, rodada ${c.round}: assumiu <b>${c.to}</b></div>`).join("")}</div>`:"")||"O histórico aparece ao terminar a primeira temporada."}
-$("confirmarTroca").onclick=switchManagedClub;$("trocarClube").onclick=()=>{if(state){$("novoClube").disabled=false;$("confirmarTroca").disabled=false;$("msg").textContent="Escolha o novo clube na lista e confirme a troca.";}};$("assumir").onclick=()=>{if(state&&!confirm("Nova carreira substituirá o save atual. Continuar?"))return;let choice=$("club").value.split("|");let [type,divisionOrLeague,club]=choice;if(!club){$("msg").textContent="Selecione um clube antes de iniciar.";return;}if(type==="BR")state=create(club,"BR",divisionOrLeague,null);else state=create(club,type,type,divisionOrLeague);seedOpeningLibertadores();state.schedules={A:schedule6(state.leagues.A),B:schedule6(state.leagues.B),C:rr(state.leagues.C)};save();render();$("msg").textContent=`Você assumiu o ${state.club}. Boa temporada!`;$("ultimo").textContent="Nenhuma partida disputada."};$("simular").onclick=simulate;$("proxima").onclick=nextSeason;$("leagueSelect").innerHTML=["A","B","C","D"].map(k=>`<option value="${k}">Série ${k}</option>`).join("");$("leagueSelect").onchange=renderTable;$("euroSelect").innerHTML=Object.keys(EURO).map(x=>`<option>${x}</option>`).join("");$("euroSelect").onchange=renderEurope;$("euro2Select").innerHTML=Object.keys(EURO2).map(x=>`<option>${x}</option>`).join("");$("euro2Select").onchange=renderEurope2;function fillSASelect(){let src=$("saLevelSelect").value==="2"?SOUTH_AMERICA2:SOUTH_AMERICA;$("saSelect").innerHTML=Object.keys(src).map(x=>`<option>${x}</option>`).join("");if(state)renderSouthAmerica()}$("saLevelSelect").onchange=fillSASelect;$("saSelect").onchange=renderSouthAmerica;fillSASelect();$("stateSelect").innerHTML=Object.keys(estaduais).map(x=>`<option>${x}</option>`).join("");$("stateSelect").onchange=renderStateCup;if($("copaNext"))$("copaNext").onclick=()=>{};document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden");if(b.dataset.tab==="europa")renderEurope();if(b.dataset.tab==="libertadores")renderLibertadores();if(b.dataset.tab==="sulamericana")renderSudamericana();if(b.dataset.tab==="copas")renderNationalCups();if(b.dataset.tab==="calendarioCopas")renderNationalCupsCalendar();if(b.dataset.tab==="supercopas")renderSupercups();if(b.dataset.tab==="reputacao")renderReputation();if(b.dataset.tab==="america")renderSouthAmerica();});$("reputationSearch").oninput=renderReputation;if($("rosterClubSelect"))$("rosterClubSelect").onchange=renderRoster;load();populateClubSelector();if(state&&Number(state.year)===2026&&Number(state.round||0)===0&&!state.libertadores?.preStarted&&!(state.libertadores?.directQualified?.length)){seedOpeningLibertadores();save();}populateClubSelector();if(state){if(CUSTOM_ROSTERS[state.club]&&(!state.players||!state.players[0]?.nat)){state.players=CUSTOM_ROSTERS[state.club].map((p,i)=>({...p,ovr:p.star==="red"?90:p.star==="gold"?84:70+(i%9),nationality:({BR:"🇧🇷 Brasil",AR:"🇦🇷 Argentina",UY:"🇺🇾 Uruguai",CL:"🇨🇱 Chile",PE:"🇵🇪 Peru",ES:"🇪🇸 Espanha",GH:"🇬🇭 Gana",DE:"🇩🇪 Alemanha",PT:"🇵🇹 Portugal",FR:"🇫🇷 França",RS:"🇷🇸 Sérvia",GB:"🏴 Inglaterra",HR:"🇭🇷 Croácia",CO:"🇨🇴 Colômbia",UA:"🇺🇦 Ucrânia",SE:"🇸🇪 Suécia",NL:"🇳🇱 Holanda",EC:"🇪🇨 Equador",PY:"🇵🇾 Paraguai",BO:"🇧🇴 Bolívia",VE:"🇻🇪 Venezuela"}[p.nat]||"🌍 Internacional")}));save();}if(!state.managerType){state.managerType="BR";state.leagueName=null;}$("club").value=["EURO","EURO2","SA","SA2"].includes(state.managerType)?`${state.managerType}|${state.leagueName}|${state.club}`:`BR|${state.division}|${state.club}`;render();$("msg").textContent=window.__saveMigrated?`Carreira preservada! O campeonato ${state.year} foi reiniciado para aplicar as novas fases da Série C e D.`:`Carreira carregada: ${state.club} • ${state.year}.`}else render();
-// Exibe as competições independentes mesmo antes de iniciar uma carreira.
-renderEurope();renderEurope2();renderLibertadores();renderSudamericana();renderSouthAmerica();
-</script>
-<script>
-/* v56 — recuperação independente do seletor de clubes no Safari */
-(function(){
-  function rebuildClubSelector(){
-    try {
-      const sel=document.getElementById('club');
-      if(!sel) return;
-      const groups=[];
-      const add=(type,league,clubs,label)=>{
-        if(!Array.isArray(clubs)) return;
-        clubs.forEach(club=>{if(typeof club==='string' && club.trim()) groups.push({value:type+'|'+league+'|'+club,label:label+' — '+club});});
-      };
-      ['A','B','C'].forEach(k=>add('BR',k,({A,B,C})[k],'Brasil • Série '+k));
-      add('BR','D',Array.isArray(D)?D.flat():[],'Brasil • Série D');
-      Object.entries(EURO||{}).forEach(([k,v])=>add('EURO',k,v,'Europa • '+k));
-      Object.entries(EURO2||{}).forEach(([k,v])=>add('EURO2',k,v,'Europa • '+k+' (2ª)'));
-      Object.entries(SOUTH_AMERICA||{}).forEach(([k,v])=>add('SA',k,v,'América do Sul • '+k));
-      Object.entries(SOUTH_AMERICA2||{}).forEach(([k,v])=>add('SA2',k,v,'América do Sul • '+k+' (2ª)'));
-      const seen=new Set();
-      const unique=groups.filter(o=>{if(seen.has(o.value))return false;seen.add(o.value);return true;});
-      const previous=sel.value;
-      sel.innerHTML='';
-      const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Selecione seu clube...';sel.appendChild(placeholder);
-      unique.forEach(o=>{const opt=document.createElement('option');opt.value=o.value;opt.textContent=o.label;sel.appendChild(opt);});
-      if(previous && seen.has(previous)) sel.value=previous;
-      sel.disabled=unique.length===0;
-      if(!unique.length) placeholder.textContent='Não foi possível carregar os clubes';
-    } catch(err) { console.error('v56: erro ao reconstruir seletor',err); }
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',rebuildClubSelector,{once:true});
-  else rebuildClubSelector();
-})();
-</script>
-</body></html>
+  $("calendarMatches").innerHTML=list.map(e=>`<div class="row"><span><small class="tag">${e.date} • ${e.competition}</sma
