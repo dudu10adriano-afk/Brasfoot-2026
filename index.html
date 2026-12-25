@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BRASFOOT 2026 • compactação segura v63</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BRASFOOT 2026 • estatísticas compactas v64</title>
 <style>
 :root{--g:#48dc91;--bg:#07110c;--p:#102018;--line:#294536;--muted:#a9bdaf;--panel:#172b20;--gold:#f3c969}*{box-sizing:border-box}html{width:100%;overflow-x:hidden}body{margin:0;max-width:100%;overflow-x:hidden;background:radial-gradient(ellipse at 50% 0%,#14291d 0%,var(--bg) 58%);color:#effaf2;font:15px/1.48 system-ui,-apple-system,sans-serif}header{padding:16px max(15px,calc((100vw - 1050px)/2));background:rgba(6,15,10,.96);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}main{width:100%;max-width:1050px;margin:20px auto;padding:0 14px}h1{margin:0;letter-spacing:-.7px}h1 b{color:var(--g)}h2,h3{letter-spacing:-.35px}nav{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;margin-top:13px;padding:2px 0 5px;scrollbar-width:thin}nav button{flex:0 0 auto}button,select{max-width:100%;background:#1b3024;color:white;border:1px solid var(--line);border-radius:11px;padding:11px 12px;cursor:pointer}button{transition:transform .15s,background .15s}button:active{transform:scale(.98)}button.active,.go{background:var(--g);color:#062014;font-weight:750;border-color:transparent}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{min-width:0;background:linear-gradient(145deg,#14271d,#0f1d16);border:1px solid #2b4837;border-radius:17px;padding:17px;box-shadow:0 8px 24px #0002}.wide{grid-column:1/-1}.muted{color:var(--muted)}.big{font-size:26px;font-weight:850}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:700}tbody tr:nth-child(even){background:#ffffff06}.hidden{display:none}.notice{padding:12px;background:#1d3527;border:1px solid #2d4c38;border-radius:12px;margin-top:11px}.scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-radius:10px}.tag{color:#9bf0bb;font-size:11px}.sa-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}.sa-group{min-width:0;padding:13px;background:#0c1912;border:1px solid #2b4837;border-radius:14px}.sa-group h4{margin:0 0 9px;color:var(--g);font-size:16px}.sa-group .scroll table{min-width:560px}.section-kicker{color:var(--gold);font-weight:750;letter-spacing:.04em;text-transform:uppercase;font-size:11px}@media(max-width:650px){main{margin:13px auto;padding:0 10px}header{padding:12px 13px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.card{padding:14px;border-radius:15px}nav button{font-size:13px;padding:9px 11px}.sa-groups{grid-template-columns:1fr}.sa-group .scroll table{min-width:530px}.row:has(#saLevelSelect){flex-wrap:wrap}.row:has(#saLevelSelect) select{flex:1 1 140px;min-width:0}h2{font-size:21px}}
 </style></head><body>
@@ -1052,12 +1052,26 @@ function save(){
     else if(parent==="seasons")list=list.slice(0,limits.seasons);
     return list.map(item=>walk(item,""));
    }
+   if(parent==="playerStats"&&value&&typeof value==="object"){
+    // Mantém o elenco completo do clube comandado e os líderes gerais de cada categoria.
+    // O restante das estatísticas globais fica fora do save para impedir crescimento ilimitado.
+    const entries=Object.entries(value).filter(([,p])=>p&&typeof p==="object");
+    const keep=new Set(entries.filter(([,p])=>p.club===state.club).map(([key])=>key));
+    const leaders=(score)=>entries.slice().sort((a,b)=>score(b[1])-score(a[1])).slice(0,12);
+    for(const [key] of leaders(p=>Number(p.goals)||0))keep.add(key);
+    for(const [key] of leaders(p=>Number(p.assists)||0))keep.add(key);
+    for(const [key] of leaders(p=>(Number(p.yellow)||0)+(Number(p.red)||0)*2))keep.add(key);
+    for(const [key] of leaders(p=>Number(p.apps)>0?(Number(p.ratingTotal)||0)/p.apps:0))keep.add(key);
+    const compacted={};
+    for(const [key,p] of entries)if(keep.has(key))compacted[key]=walk(p,"");
+    return compacted;
+   }
    if(value&&typeof value==="object"){
     const out={};
     for(const [k,v] of Object.entries(value)){
      if(k==="playerEvents")continue; // eventos individuais já estão consolidados em playerStats
      if(k==="statistics"&&Array.isArray(v)){
-      out[k]=v.slice().sort((a,b)=>((b.goals||0)+(b.assists||0))-((a.goals||0)+(a.assists||0))).slice(0,limits.seasonStats).map(x=>walk(x,""));
+      out[k]=v.slice().sort((a,b)=>((b.goals||0)+(b.assists||0)+(b.yellow||0)+(b.red||0))-((a.goals||0)+(a.assists||0)+(a.yellow||0)+(a.red||0))).slice(0,limits.seasonStats).map(x=>walk(x,""));
      }else out[k]=walk(v,k);
     }
     return out;
@@ -1272,6 +1286,3 @@ $("confirmarTroca").onclick=switchManagedClub;$("trocarClube").onclick=()=>{if(s
 renderEurope();renderEurope2();renderLibertadores();renderSudamericana();renderSouthAmerica();
 </script>
 </body></html>
-
-
-
